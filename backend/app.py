@@ -207,9 +207,8 @@ def create_app(test_config=None):
     database_path = instance_directory / "finansea.db"
 
     app.config.from_mapping(
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{database_path.as_posix()}",
+        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL") or f"sqlite:///{database_path.as_posix()}",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        DATABASE_PATH=str(database_path),
     )
 
     if test_config:
@@ -232,9 +231,9 @@ def create_app(test_config=None):
     @app.cli.command("init-db")
     def init_db_command():
         """Legt fehlende Datenbanktabellen an, ohne vorhandene Daten zu löschen."""
-        configured_path = app.config.get("DATABASE_PATH")
-        if configured_path:
-            Path(configured_path).parent.mkdir(parents=True, exist_ok=True)
+        url = db.engine.url
+        if url.get_backend_name() == "sqlite" and url.database not in (None, "", ":memory:"):
+            Path(url.database).parent.mkdir(parents=True, exist_ok=True)
 
         db.create_all()
         click.echo("Datenbanktabellen wurden angelegt oder waren bereits vorhanden.")

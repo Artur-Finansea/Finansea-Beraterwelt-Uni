@@ -1,5 +1,7 @@
 from datetime import date, datetime, timezone
 from pathlib import Path
+from secrets import token_urlsafe
+from tempfile import TemporaryDirectory
 import sys
 
 import pytest
@@ -18,8 +20,29 @@ def app():
     return create_app({
         "TESTING": True,
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "DATABASE_PATH": None,
     })
+
+
+def test_database_url_survives_app_restart(monkeypatch):
+    with TemporaryDirectory(dir=BACKEND_DIR) as directory:
+        path = Path(directory) / "data" / "test.db"
+        monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path.as_posix()}")
+        for first_start in (True, False):
+            application = create_app({"TESTING": True})
+            result = application.test_cli_runner().invoke(args=["init-db"])
+            assert result.exit_code == 0
+            assert path.is_file()
+            with application.app_context():
+                if first_start:
+                    db.session.add(User(
+                        full_name="Test Neustart",
+                        email="restart@example.invalid",
+                        password_hash=generate_password_hash(token_urlsafe()),
+                    ))
+                    db.session.commit()
+                assert db.session.scalar(db.select(User.email)) == "restart@example.invalid"
+                db.session.remove()
+                db.engine.dispose()
 
 
 def test_existing_status_endpoint_remains_available(app):
@@ -50,7 +73,7 @@ def test_init_db_creates_all_tables_and_enables_foreign_keys(app):
 
 
 def test_model_relationships_and_optional_customer_task(app):
-    fictional_password = "NurFuerDenFiktivenTest-42!"
+    fictional_password = token_urlsafe()
 
     with app.app_context():
         db.create_all()
@@ -134,7 +157,7 @@ def test_init_db_is_repeatable_and_preserves_existing_rows(app):
         user = User(
             full_name="Dora Datenbanktest",
             email="dora.test@example.invalid",
-            password_hash=generate_password_hash("FiktivUndNichtGespeichert-42!"),
+            password_hash=generate_password_hash(token_urlsafe()),
             role="berater",
         )
         db.session.add(user)
