@@ -12,8 +12,10 @@ from sqlalchemy.engine import Engine
 
 if __package__:
     from .auth import register_auth
+    from .customers import migrate_customers, register_customers
 else:
     from auth import register_auth
+    from customers import migrate_customers, register_customers
 
 
 db = SQLAlchemy()
@@ -23,6 +25,7 @@ db = SQLAlchemy()
 def enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
     """Aktiviert die Fremdschlüsselprüfung für jede SQLite-Verbindung."""
     if isinstance(dbapi_connection, sqlite3.Connection):
+        dbapi_connection.create_function("casefold", 1, str.casefold)
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
@@ -75,6 +78,20 @@ class Customer(db.Model):
     __tablename__ = "customers"
 
     id = db.Column(db.Integer, primary_key=True)
+    customer_number = db.Column(db.String(24), db.Computed("printf('K-%06d', id)", persisted=False))
+    salutation = db.Column(db.String(20))
+    birth_date = db.Column(db.Date)
+    mobile = db.Column(db.String(50))
+    street = db.Column(db.String(150))
+    house_number = db.Column(db.String(20))
+    postal_code = db.Column(db.String(5))
+    city = db.Column(db.String(100))
+    updated_at = db.Column(db.DateTime, default=db.func.now(), onupdate=db.func.now())
+    demo_key = db.Column(db.String(32))
+    __table_args__ = (
+        db.Index("ux_customer_number", "customer_number", unique=True),
+        db.Index("ux_customer_demo", "demo_key", unique=True),
+    )
     first_name = db.Column(db.String(100), nullable=False)
     last_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(255))
@@ -106,6 +123,16 @@ class Customer(db.Model):
         back_populates="customer",
         passive_deletes=True,
     )
+
+
+class AdvisorChange(db.Model):
+    __tablename__ = "advisor_changes"
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.ForeignKey("customers.id"), nullable=False, index=True)
+    previous_id = db.Column(db.ForeignKey("users.id"), nullable=False)
+    next_id = db.Column(db.ForeignKey("users.id"), nullable=False)
+    changed_by = db.Column(db.ForeignKey("users.id"), nullable=False)
+    changed_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
 
 
 class Consultation(db.Model):
@@ -218,6 +245,19 @@ class LoginFailure(db.Model):
     timestamp = db.Column(db.BigInteger, nullable=False, index=True)
 
 
+def demo_enabled():
+    mode = os.getenv("DEMO_MODE", "false").strip().lower()
+    if mode in {"", "false", "0", "off", "no"}:
+        return False
+    if (mode != "true" or os.getenv("APP_ENV") != "local-demo"
+            or os.getenv("DATABASE_URL") != "sqlite:////app/instance/demo.db"
+            or os.getenv("FLASK_ENV", "").lower() in {"prod", "production"}
+            or any(key.startswith(("WEBSITE_", "AZURE_", "CONTAINER_APP_", "KUBERNETES_"))
+                   and value for key, value in os.environ.items())):
+        raise RuntimeError("DEMO_MODE erfordert die isolierte lokale Demo-Umgebung.")
+    return True
+
+
 def create_app(test_config=None):
     backend_directory = Path(__file__).resolve().parent
     instance_directory = backend_directory / "instance"
@@ -229,6 +269,7 @@ def create_app(test_config=None):
     database_path = instance_directory / "finansea.db"
 
     app.config.from_mapping(
+        DEMO_MODE=demo_enabled(),
         SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
         SESSION_COOKIE_NAME="finansea_session",
         TRUST_NGINX=os.getenv("TRUST_NGINX") == "true",
@@ -245,8 +286,23 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    if app.config["DEMO_MODE"]:
+        # Nur das separate Demo-Buildziel enthält dieses Modul.
+        if __package__:
+            from .local_demo import register_demo
+        else:
+            from local_demo import register_demo
+        app.config.update(
+            SESSION_COOKIE_NAME="finansea_local_demo",
+            TRUSTED_HOSTS=["localhost", "127.0.0.1"],
+            SECRET_KEY=secrets.token_hex(32),
+        )
+
     db.init_app(app)
-    register_auth(app, db, User, LoginSession, LoginFailure)
+    required, start_session = register_auth(app, db, User, LoginSession, LoginFailure)
+    if app.config["DEMO_MODE"]:
+        prepare_demo = register_demo(app, db, User, start_session)
+    register_customers(app, db, User, Customer, AdvisorChange, required)
 
     @app.route("/")
     def home():
@@ -267,7 +323,10 @@ def create_app(test_config=None):
         if url.get_backend_name() == "sqlite" and url.database not in (None, "", ":memory:"):
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
 
+        migrate_customers(db, Customer)
         db.create_all()
+        if app.config["DEMO_MODE"]:
+            prepare_demo()
         click.echo("Datenbanktabellen wurden angelegt oder waren bereits vorhanden.")
 
     return app

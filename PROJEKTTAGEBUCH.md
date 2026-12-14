@@ -244,3 +244,105 @@ if admin and g.user.role != "admin":
 **Technische Prüfung.** GitHub und der lokale Ausgangsstand stimmten auf `231acbb` überein. Nach einem DNS-Fehler in der eingeschränkten Umgebung gelang die direkte Remote-Abfrage. Erneut bestanden 16 Backend- und drei Frontend-Tests, Lint, Build und Compose-Konfigurationsprüfung. Für die Dateiauswahl wurden explizite Pfade verwendet, damit lokale Daten nicht mit veröffentlicht werden.
 
 **Präsentation.** Der Vergleich zwischen Admin und Berater ergänzt den oben gezeigten Code `@required(admin=True)` in `backend/auth.py`. Die persönliche Prüfung der Oberfläche und der automatisierte direkte API-Test belegen unterschiedliche Ebenen der Zugriffskontrolle.
+
+## 14.12.2026 – Veröffentlichung von 005 und Auftrag 006 · Digitale Kundenakte
+
+**Git-Ausgangslage.** Der freigegebene [Commit 022361c4b5c5704223582d84c5ef16103693e5cb](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/022361c4b5c5704223582d84c5ef16103693e5cb) zu Auftrag 005 wurde ohne Force von `231acbb` auf `origin/main` übertragen. Vorher wurden die 20 ausgewählten Dateien auf lokale Datenbanken und Zugangsdaten kontrolliert. GitHub und lokales HEAD stimmten anschließend überein. Das Arbeitsverzeichnis war vor Beginn von 006 sauber.
+
+**Aufgabe und Ziel.** Die bestehende Kundentabelle hatte noch keine nutzbare Oberfläche. Auftrag 006 definiert die fachlichen Rechte und verlangt eine digitale Akte, die später mit Gesprächen und Aufgaben verbunden werden kann. Admins sehen alle Akten. Berater sehen ausschließlich eigene Kunden und dürfen keine Zuständigkeiten selbst ändern.
+
+**Umsetzung und technische Entscheidungen.** Die bestehenden Kunden-IDs bleiben erhalten. SQLite berechnet die Kundennummer direkt aus der ID. So entstehen bei parallelen Anlagen keine konkurrierenden Berechnungen über die bisher größte Nummer. Ausschnitt aus `backend/app.py` im Modell Customer
+
+```python
+customer_number = db.Column(db.String(24), db.Computed("printf('K-%06d', id)", persisted=False))
+```
+
+Zusätzliche Felder erfassen Anrede, Geburtsdatum, Mobilfunknummer, Anschrift und Änderungszeitpunkt. Für die Migration werden vorhandene Spalten geprüft und fehlende hinzugefügt. Die Tabelle `advisor_changes` protokolliert neue Übergaben über Fremdschlüssel. Der aktuelle Berater steht in der Kundenakte, der frühere Gesprächsberater bleibt in der Beratung. Demo-Akten haben einen stabilen internen Schlüssel für wiederholbare Anlage.
+
+**Codebeispiel zur Berechtigungsprüfung** aus `backend/customers.py`
+
+```python
+def visible():
+    query = db.select(Customer)
+    if g.user.role != "admin":
+        query = query.where(Customer.advisor_id == g.user.id)
+    return query
+```
+
+Liste, Suche, Zählung und Einzelzugriffe bauen auf dieser Abfrage auf. Eine fremde ID führt wie eine fehlende ID zu HTTP 404. Eine Benutzerrolle allein genügt damit nicht zum Zugriff auf eine beliebige Akte. POST legt an, GET liest und PATCH ändert einzelne Angaben. Die Archivierung ändert einen Wahrheitswert. Auf das physische Löschen wird zugunsten bestehender Verknüpfungen verzichtet.
+
+**Probleme und Lösungen.** Die erste Lint-Prüfung meldete ein synchrones Zustandsupdate beim Nachladen und eine fehlende Hook-Abhängigkeit. Ladezustände werden beim Filtern und Navigieren gesetzt. Die Fehlerbehandlung verwendet `useEffectEvent`. Bei der Browserautomatisierung ließ sich der Statusfilter über seinen sichtbaren Namen und die Rolle „combobox“ zuverlässig ansprechen. Nach dem Browserdurchlauf wurde für geöffnete Akten zusätzlich eine Zugriffsprüfung beim Fensterfokus und alle 30 Sekunden ergänzt. Sie wurde mitgebaut, der zeitgesteuerte Ablauf nicht separat im Browser geprüft.
+
+**Testergebnisse.**
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Backend | 23 von 23 Tests in 15,47 Sekunden bestanden. Sieben neue Tests umfassen beide Rollen, ungültige Eingaben, Suche, Archiv, Zählung, CSRF, fehlende Anmeldung, Fremdzugriff, Übergabe, Demo-Daten und Migration. |
+| Migration | Archivierte Altakte 42 erhielt K-000042. Nach zweimaligem Start blieben Berater, Gespräch und Aufgabe verknüpft. Fremdschlüsselprüfung ohne Fehler. |
+| Frontend | Sechs von sechs Tests bestanden. Neue Prüfungen für Formularrechte, Tabelle und Dashboard. Lint ohne Hinweise, Vite-Build erfolgreich. |
+| Isolierter Docker-Test | Separates Projekt `finansea-test006-781c` auf Port 50975. Der explizite Demo-Befehl legte zuerst vier, anschließend null weitere Kunden an. |
+| Browser | Arturs Testkonto legte Nora Fiktiv an, änderte den Wohnort, archivierte die Akte und fand sie über Nummer und Archivfilter wieder. Nach Reaktivierung waren drei eigene Kunden aktiv. Der Admin sah fünf und übertrug die Akte an Marius. Danach hatte Arturs Konto zwei aktive Kunden und keinen Treffer für Nora. Marius’ Konto zeigte drei und öffnete die Akte. Der Wechsel wurde zusätzlich in SQLite bestätigt. |
+| Reguläres Docker-Projekt | Beide Container auf der regulären Installation gesund. Startseite HTTP 200, anonyme Kundenliste HTTP 401. Vorher und nachher gleiche Anzahlen von Benutzern, Kunden, Beratungen und Aufgaben. Sieben Tabellen und keine gemeldeten Fremdschlüsselfehler. Keine automatische Demo-Anlage. |
+
+Die temporären Passwörter im isolierten Projekt wurden durch Zufallswerte ersetzt. Die Testcontainer wurden heruntergefahren, das Testvolume blieb erhalten. Ein Test auf einem separaten Mobilgerät wurde nicht durchgeführt.
+
+**Dateien.** Neu sind `backend/customers.py`, `backend/tests/test_customers.py` und `frontend/src/Customers.jsx`. Geändert wurden `backend/app.py`, `backend/auth.py`, `backend/tests/test_auth.py`, `backend/tests/test_database.py`, `backend/Dockerfile`, `backend/.dockerignore`, `frontend/nginx.conf`, `frontend/src/App.jsx`, `frontend/src/index.css`, `frontend/tests/auth.test.js`, `README.md`, `PROJECT.md`, `ROADMAP.md`, `CHANGELOG.md`, `ENTWICKLUNGSBERICHT.md` und dieses Tagebuch.
+
+**Beiträge und KI-Einsatz.** Der Auftraggeber legte die fachlichen Zugriffsrechte fest. Codex entwickelte Datenmodell, Migration, API, React-Ansichten, Tests und Dokumentation und führte den technischen Browser-Test aus. Arturs persönliche Abnahme betrifft 005. Die Nutzung der Demo-Konten ist keine persönliche Abnahme durch Artur oder Marius für 006.
+
+**Ausarbeitung und Präsentation.** Am Beispiel einer Übergabe lassen sich relationale Fremdschlüssel, Rollen, objektbezogene Rechte und die dynamische Zählung gemeinsam zeigen. Dazu vor und nach dem Wechsel dieselbe Kundennummer suchen und die drei Dashboard-Zahlen vergleichen.
+
+**Offen.** Beide persönlichen Abnahmen für 006 gemäß README, Marius’ Abnahme von 005, separate Freigabe für Commit und Push von 006 und Regeln für den späteren Zugriff auf historische Beratungsnotizen.
+
+## 14.12.2026 – Auftrag 006.1 · Lokaler Demo-Schnelllogin
+
+**Ausgangslage und Auftrag.** Der Rollenvergleich für die Kundenverwaltung erforderte wiederholte Passworteingaben. Gewünscht war ein Klick pro Demo-Konto bei unveränderter regulärer Anmeldung. Die Remote-Abfrage bestätigte `022361c`. Der lokal noch nicht veröffentlichte Stand aus 006 blieb erhalten.
+
+**Ergebnis und Entscheidung.** Eine eigenständige Compose-Datei aktiviert den Demo-Modus, ein eigenes Buildziel und ein getrenntes Datenvolume. Nur das Demo-Frontend holt die drei zulässigen Optionen ab. Die Demo kennzeichnet sich auch nach der Anmeldung. Ein eigener Cookie-Name trennt die Sitzungen der beiden gleichzeitig geöffneten lokalen Anwendungen. Das reguläre Backend-Image enthält kein Schnelllogin-Modul.
+
+**Ausschnitt aus docker-compose.demo.yml** für den Vortrag
+
+```yaml
+    ports:
+      - "127.0.0.1:8081:80"
+```
+
+**Ausschnitt aus backend/local_demo.py** zur Auswahl der Identität
+
+```python
+alias = g.data.get("alias")
+if set(g.data) != {"alias"} or not isinstance(alias, str) or alias not in ACCOUNTS:
+    return jsonify(error="Ungültige Demo-Auswahl."), 400
+```
+
+Das Backend ermittelt die fest gebundene Nutzer-ID selbst und vergleicht Adresse, Rolle und Aktivstatus. Erst danach ruft es `start_session(user)` auf. Die gemeinsame Sitzungsfunktion erhält den bestehenden CSRF- und Berechtigungsablauf. Nur fehlende Konten werden initialisiert. Die gespeicherten Passwörter und Profile vorhandener Konten bleiben unverändert.
+
+**Probleme und Lösungen.** Beim ersten Test der regulären Umgebung wurde die Sitzungstabelle vor der Initialisierung abgefragt. Durch Vorziehen von `init-db` im Test wurde der tatsächliche Startablauf nachgebildet. Zwei gleichzeitig laufende Vite-Testserver meldeten eine Portkollision. Der erste Server wird nun vor dem zweiten geschlossen. Der erste Docker-Versuch mit direkt eingebundener Projektdatei blieb beim Start hängen. Er wurde beendet und durch ein eigenes Docker-Buildziel ersetzt. Die genaue Ursache des Hängers wurde nicht festgestellt.
+
+**Durchgeführte Prüfungen.**
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Backend | Zuerst 11 von 12 neuen Tests bestanden. Nach Korrektur 12 von 12 und insgesamt 35 von 35 in 16,15 Sekunden. Auch zusätzliche IDs, falsche Aliase, gesperrte Konten, Adressübernahme, falsche Rolle, Host, Origin und fehlendes CSRF wurden geprüft. |
+| Frontend | Acht von acht Tests bestanden, darunter reguläres Formular ohne Schnellwahl und Demo-Ansicht mit und ohne Backend-Liste. Lint, Build und pip-Prüfung erfolgreich. |
+| Trennung | Zwei unterschiedliche Volume-Namen und vier gesunde Container. Regulärer POST auf Schnelllogin HTTP 404. Demo ohne CSRF HTTP 403. Der Demo-Code fehlte im regulären Backend-Image und der Aufruf im ausgelieferten regulären JavaScript. |
+| Fehlkonfiguration | Import der Flask-App im regulären Container mit `DEMO_MODE=true` sowie im Demo-Container mit simuliertem `WEBSITE_SITE_NAME` brach erwartungsgemäß ab. Keine echte Azure-Umgebung verwendet. |
+| Browser | Auf Port 8080 ausschließlich Passwortformular. Auf Port 8081 alle drei Schaltflächen verwendet und jeweils wieder abgemeldet. Vier explizit angelegte Demo-Akten beim Admin, zwei für Artur und zwei für Marius, mit unterschiedlichen Kundennummern. Nur beim Admin war die Benutzerverwaltung sichtbar. |
+
+**Dateien.** Neu sind `docker-compose.demo.yml`, `backend/local_demo.py` und `backend/tests/test_demo.py`. Angepasst wurden `docker-compose.yml`, `backend/.dockerignore`, `backend/Dockerfile`, `backend/app.py`, `backend/auth.py`, `frontend/Dockerfile`, `frontend/src/App.jsx`, `frontend/src/index.css`, `frontend/tests/auth.test.js`, `AGENTS.md`, `README.md`, `PROJECT.md`, `ROADMAP.md`, `CHANGELOG.md`, `ENTWICKLUNGSBERICHT.md` und dieses Tagebuch.
+
+**Beiträge und KI-Einsatz.** Der Auftraggeber definierte die drei Konten, die Isolation und die Sicherheitsanforderungen. Codex implementierte den lokalen Modus, führte die automatisierten Tests und den Browservergleich durch und dokumentierte die Ergebnisse. Für 006.1 liegen noch keine persönlichen Prüfergebnisse von Artur oder Marius vor.
+
+**Relevanz und nächste Schritte.** Für die Präsentation zuerst 8080 und 8081 nebeneinander zeigen. Dann anhand der Kundenlisten erläutern, wie sich vereinfachter Identitätsnachweis und unveränderte Zugriffsprüfung unterscheiden. Persönliche Abnahmen nachtragen und 006 sowie 006.1 erst nach gesonderter Freigabe veröffentlichen. Die lokale Demo nach Gebrauch beenden und von Azure fernhalten.
+
+## 14.12.2026 – Tagesabschluss für 006 und 006.1
+
+**Auftrag und Ausgangslage.** Artur gab im Tagesabschlussauftrag Commit und Push des getesteten Zwischenstands frei. Lokal lagen 19 geänderte und sechs neue Dateien auf Basis von `022361c` vor. Die erste GitHub-Abfrage scheiterte an der DNS-Auflösung. Die Wiederholung mit Netzwerkzugriff bestätigte denselben Stand auf dem einzigen Remote-Branch `main`.
+
+**Ergebnis und Entscheidung.** Der Schnelllogin 006.1 ist bereits umgesetzt. In `backend/local_demo.py` führt `return start_session(user)` nach der Kontoprüfung zur regulären Sitzungsverwaltung. Die Bindung `127.0.0.1:8081:80` in `docker-compose.demo.yml` trennt den lokalen Zugang vom regulären Port 8080. Die gemeinsame Sicherung umfasst beide Aufträge. Zum Abschluss wurden ausschließlich PROJEKTTAGEBUCH.md, ENTWICKLUNGSBERICHT.md, ROADMAP.md und CHANGELOG.md ergänzt. Die Funktionsdateien sind in den beiden vorherigen Einträgen aufgeführt.
+
+**Prüfungen.** 35 von 35 Backend-Tests mit pytest in 16,64 Sekunden und acht von acht Frontend-Tests bestanden. Oxlint, Vite-Build mit Erhalt vorhandener Ausgaben und beide Compose-Konfigurationsprüfungen erfolgreich. Kein erneuter Browserlauf. Die früheren Browserprüfungen sind im Eintrag zu 006.1 dokumentiert.
+
+**Beiträge und Präsentation.** Quelle ist Arturs heutiger Auftrag. Codex prüfte Git, Implementierung und Tests und aktualisierte die Übergabe. Für Marius ist zum Tagesabschluss kein neuer Beitrag belegt. Für die Ausarbeitung lassen sich die automatisierte Prüfung der Zugriffsrechte, die Versionssicherung und die persönliche Abnahme als getrennte Schritte erläutern.
+
+**Wiedereinstieg.** Die persönliche Abnahme von Auftrag 006 durch Artur und Marius steht ausdrücklich aus. Zuerst mit den drei Demo-Konten Anlage, Bearbeitung, Archivierung, Reaktivierung und Beraterwechsel einschließlich Kundenzähler prüfen. Ergebnisse pro Person festhalten. Auch 006.1 und Marius’ Abnahme von 005 sind offen. Danach die Leserechte für frühere Gespräche klären.

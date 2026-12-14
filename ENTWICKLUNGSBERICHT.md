@@ -1,5 +1,81 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+## 14.12.2026 – Tagesabschluss
+
+**Die persönliche Abnahme von Auftrag 006 durch Artur und Marius steht aus.** Die Freigabe für Commit und Push gilt für den getesteten Zwischenstand. Die digitale Kundenakte und der isolierte Demo-Schnelllogin 006.1 sind umgesetzt. Zum Tagesabschluss wurden nur Dokumente ergänzt.
+
+Erneut bestanden haben 35 von 35 Backend-Tests und 8 von 8 Frontend-Tests sowie Oxlint, Vite-Build und die Konfigurationsprüfung beider Compose-Dateien. Die Browserergebnisse unten stammen aus den jeweiligen Aufträgen. Beim Tagesabschluss gab es keinen neuen Browserlauf.
+
+**Wiedereinstieg.** Zuerst die [Abnahme von 006](README.md) auf Port 8081 durchführen. Besonders beim Beraterwechsel prüfen, ob der bisherige Berater den Zugriff verliert und der neue die Akte sieht. Ergebnisse für 006 und 006.1 getrennt dokumentieren. Marius’ Prüfung von 005 ist ebenfalls offen. Vor der Gesprächshistorie klären, wer ältere Gesprächsnotizen nach einer Übergabe lesen darf.
+
+## 14.12.2026 – Auftrag 006.1 · Lokaler Demo-Schnelllogin
+
+**Ziel und Stand.** Für die persönliche Abnahme lassen sich Administrator, Artur und Marius im [lokalen Demo-Projekt](http://localhost:8081) direkt auswählen. Die [reguläre Anwendung](http://localhost:8080) bleibt parallel verfügbar. Die [README](README.md) enthält Start, Beispieldaten und Beenden. Beide Aufträge bauen auf `022361c` auf.
+
+| Merkmal | Regulär | Lokale Demo |
+| --- | --- | --- |
+| Compose-Datei | `docker-compose.yml` | `docker-compose.demo.yml` als eigenständige Datei |
+| Host-Port | 127.0.0.1:8080 | 127.0.0.1:8081 |
+| Backend-Buildziel | `regular` ohne Demo-Modul | `local-demo` |
+| Volume und Datei | `sqlite_data` mit `finansea.db` | `demo_data` mit `demo.db` |
+| Browser-Cookie | `finansea_session` | `finansea_local_demo` |
+| Login | E-Mail und Passwort | Passwortformular und drei Schnellwahl-Buttons |
+
+### Ablauf und Schutz
+
+Nur der gesonderte React-Build mit `VITE_LOCAL_DEMO=true` fragt `GET /api/auth/demo` ab. Erst bei erfolgreicher Antwort zeigt die Login-Seite die vom Backend definierten Optionen. Ein Klick sendet über den vorhandenen API-Client eine CSRF-geschützte Anfrage an `POST /api/auth/demo-login`. Der einzige erlaubte Parameter ist `alias` mit einem der Werte `admin`, `artur`, `marius`. Zusätzliche Felder, Benutzer-IDs und E-Mail-Adressen werden abgelehnt.
+
+Bei der Initialisierung werden fehlende Konten mit zufälligen, nur als Werkzeug-Hash gespeicherten Passwörtern ergänzt. Die Tabelle `demo_accounts` existiert nur im Demo-Volume. Nach der ersten Bindung kann eine andere Person durch Übernahme einer E-Mail-Adresse den Schnellzugang nicht übernehmen. Bei gesperrtem Konto, geänderter Adresse oder falscher Rolle wird keine Sitzung erstellt. Die gemeinsame Funktion `start_session` erzeugt dieselbe Art von widerrufbarer Sitzung und erneuert den CSRF-Wert. Die Kunden-API bleibt unverändert.
+
+Der reguläre Start wird bei aktiviertem Demo-Schalter abgebrochen. Die Demo verlangt die lokale Umgebung und genau den Demo-Datenbankpfad. Produktionswerte und erkannte Cloud-Merkmale lösen einen Fehler aus. Die Demo akzeptiert nur lokale Hostnamen und prüft beim Schnelllogin einen vorhandenen Origin-Header. Der Schutz setzt die dokumentierte lokale Netzwerkbindung voraus. Kein öffentlicher Tunnel und keine Demo-Images in der Cloud. Jede Person mit Zugriff auf die laufende lokale Demo kann dort Admin-Rechte erhalten.
+
+### Prüfergebnisse und Grenzen
+
+35 Python- und acht Frontend-Tests bestanden. Oxlint, Vite-Build, pip-Prüfung und Compose-Konfigurationen waren erfolgreich. Beide Projekte liefen gleichzeitig mit vier gesunden Containern. Im regulären Image fehlte das Demo-Modul. Im regulären ausgelieferten JavaScript fehlte der Schnelllogin-Aufruf. Die reguläre API lieferte HTTP 404 für den Schnelllogin, die Demo ohne CSRF-Token HTTP 403. In separaten Prozessen brachen der reguläre Start mit Demo-Schalter und der Demo-Start mit simuliertem Azure-Merkmal ab.
+
+Im Docker-Browser-Test zeigte Port 8080 nur die reguläre Anmeldung. Auf Port 8081 wurden die drei Konten nacheinander an- und abgemeldet. Das Admin-Konto sah vier fiktive Akten und das Benutzermenü. Die Berater sahen jeweils ihre eigenen zwei Akten ohne Benutzermenü. Die Passwortanmeldung wurde automatisiert geprüft. Eine echte Azure-Bereitstellung und persönliche Abnahmen erfolgten nicht.
+
+Für die Präsentation eignen sich die Gegenüberstellung beider Login-Seiten und die unterschiedliche Anzahl sichtbarer Kunden bei gleichem Demo-Bestand. Technische Referenzen sind die [Docker-Dokumentation zur Portbindung](https://docs.docker.com/engine/network/port-publishing/) und die [Flask-Hinweise zur Host-Prüfung](https://flask.palletsprojects.com/en/stable/web-security/).
+
+## 14.12.2026 – Auftrag 006 · Kundenverwaltung und digitale Kundenakte
+
+**Stand.** Auftrag 005 ist als [022361c](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/022361c4b5c5704223582d84c5ef16103693e5cb) auf GitHub bestätigt. Artur hat 005 persönlich abgenommen, Marius noch nicht. Auftrag 006 läuft lokal auf [Port 8080](http://localhost:8080). Für 006 stehen beide persönlichen Abnahmen aus.
+
+### Daten und Arbeitsablauf
+
+Die React-Oberfläche bietet eine filterbare Übersicht, Anlage, persönliche Detailansicht und Bearbeitung. Ein Dialog bestätigt Archivierung, Reaktivierung oder Übergabe. Auf kleinen Bildschirmen ordnet CSS die Tabellenzellen untereinander an. „In Planung“ kennzeichnet noch fehlende Fachbereiche. Die aktiven Kunden werden aus der Datenbank gezählt.
+
+Die bisherige ID bleibt Primärschlüssel. SQLite berechnet die unveränderliche Anzeige `K-000042` für ID 42 über eine virtuelle Spalte. Ein eindeutiger Index sichert die Nummer zusätzlich. Der Name und die Zuordnung können sich ändern, ohne dass sich die Nummer ändert. Bei einem Wechsel stehen der bisherige und der neue Berater, der handelnde Admin, der Zeitpunkt und die Kunden-ID in `advisor_changes`. Frühere Beratungen oder Aufgaben werden nicht umgeschrieben. Aus der Zeit vor dem Upgrade werden keine unbekannten Übergaben erfunden.
+
+Beim Start prüft `migrate_customers` die vorhandenen Spalten, ergänzt fehlende Felder mit `ALTER TABLE ... ADD COLUMN` und setzt fehlende Änderungszeitpunkte auf die jeweilige Erstellungszeit. Anschließend ergänzt `create_all()` fehlende Tabellen. Ein wiederholter Start verändert bereits gespeicherte Zuordnungen nicht. Kunden werden nur über `demo-customers` ausdrücklich als Beispieldaten angelegt oder manuell über die Anwendung erfasst.
+
+### REST, CRUD und Zugriffsprüfung
+
+| HTTP-Aufruf | Verhalten |
+| --- | --- |
+| GET `/api/customers` | Sichtbare Liste. `q` durchsucht Namen und Nummer, `status` erlaubt `active` (Standard), `archived` oder `all`. Nur Admins dürfen nach `advisor_id` filtern. |
+| GET `/api/customers/count` | Anzahl aktiver Kunden im erlaubten Bestand, unabhängig vom aktuellen Listenfilter |
+| GET `/api/customers/<id>` | Einzelakte mit Kontaktdaten und Zeitstempeln. Fremde und fehlende Akten ergeben dieselbe Antwort mit HTTP 404. |
+| POST `/api/customers` | Legt eine aktive Akte an und liefert HTTP 201. Admins müssen einen aktiven Berater angeben. Bei Beratern setzt Flask die Zuordnung selbst. |
+| PATCH `/api/customers/<id>` | Ändert übergebene Felder. `is_archived` steuert Archivierung und Reaktivierung, `advisor_id` ist der Administration vorbehalten. |
+
+CRUD umfasst Anlegen, Lesen, Ändern und Löschen. Hier decken POST, GET und PATCH die ersten drei Aktionen ab. Ein Archivkennzeichen erlaubt die Rückkehr zum aktiven Bestand und bewahrt Verknüpfungen. DELETE wird nicht angeboten.
+
+Die Sitzungsprüfung aus Auftrag 005 liefert die Identität. Die Rolle steuert erlaubte Aktionen. Zusätzlich beschränkt die SQL-Abfrage die auswählbaren Datensätze anhand der aktuellen Berater-ID. Der Server prüft die Zuständigkeit vor der feldbezogenen Bearbeitungsprüfung. Ein manipuliertes Beraterfeld für eine eigene Akte liefert HTTP 403. Für nicht sichtbare Akten bleibt die Antwort HTTP 404. CSRF gilt auch für die Kunden-API.
+
+Leere Pflichtnamen, ungültige E-Mail-, Telefonnummern- und Datumsformate, zukünftige Geburtstage, ungültige Postleitzahlen, unbekannte Felder und ungeeignete Berater führen zu HTTP 400. Suchwörter werden einzeln mit Groß-/Kleinschreibungsabgleich verarbeitet. SQL-Platzhalter in Benutzereingaben werden als Text gesucht. Nginx protokolliert API-Suchanfragen nicht mehr im Zugriffslog.
+
+### Tests, Grenzen und nächste Schritte
+
+- 23 Backend-Tests einschließlich aller bisherigen Tests und sechs Frontend-Tests bestanden. Lint, Vite-Build, pip-Prüfung, Compose-Konfiguration und Nginx-Prüfung erfolgreich.
+- Der Migrationstest erhielt eine archivierte Akte mit ID 42, Berater, Beratung und Aufgabe über zwei Initialisierungen. Im regulären Docker-Volume blieben die Anzahlen der vier fachlichen Tabellen gleich. Die SQLite-Fremdschlüsselprüfung lieferte keine Fehler.
+- Der Browser-Test mit fiktiven Konten bestätigte Anlage, Bearbeitung, Archivierung, Suche, Reaktivierung, Beraterfilter, Wechsel und Zugriff des neuen Beraters. Details und Grenzen stehen im [Tagebuch](PROJEKTTAGEBUCH.md). Die [Prüfanleitung](README.md) beschreibt die persönliche Abnahme.
+- Die Oberfläche kann bereits geladene Daten bis zur nächsten Aktualisierung anzeigen. Das Backend verweigert neue Anfragen unmittelbar nach dem Wechsel. Die Übersicht hat noch keine Seitennavigation für große Bestände. Die Postleitzahlprüfung orientiert sich an deutschen Adressen.
+- Vor Azure bleiben HTTPS, Schlüsselverwaltung, vertrauenswürdige Proxy-Konfiguration, Wiederherstellung des letzten Admin-Zugangs und bei anderem Datenbanksystem die angepasste Schreibsperre, Nummernbildung und Suchfunktion offen. Die bisherige Laufzeit ist SQLite.
+- Als nächstes das Leserecht an früheren Beratungsnotizen nach Beraterwechsel festlegen und erst danach Gesprächserfassung und Verlauf implementieren.
+
+## Archiv · Authentifizierung und vorherige Entwicklungsstände
+
 ## 14.12.2026 – Auftrag 005 · Persönliche Abnahme
 
 Artur bestätigte alle sieben manuellen Prüfschritte zur Anmeldung, Abmeldung und Rollentrennung. Marius’ persönliche Abnahme steht aus. Das [Abnahmeprotokoll](PROJEKTTAGEBUCH.md) ergänzt die automatisierten Tests. Auf Basis von `231acbb` wurde das Dashboard hinter eine Anmeldung gestellt. Der erste Zugang wird ausdrücklich mit `docker compose exec backend flask --app app demo-users` eingerichtet. Siehe [Startanleitung](README.md) und [Rollenmatrix](PROJECT.md).

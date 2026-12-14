@@ -1,4 +1,4 @@
-import { test, after } from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -6,8 +6,39 @@ import { createServer } from 'vite'
 import { api } from '../src/api.js'
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
-after(() => vite.close())
-const { Workspace, Login } = await vite.ssrLoadModule('/src/App.jsx')
+const { Workspace, Login, Dashboard } = await vite.ssrLoadModule('/src/App.jsx')
+const { CustomerForm, CustomerTable } = await vite.ssrLoadModule('/src/Customers.jsx')
+await vite.close()
+
+test('Kundenformular bietet nur der Administration aktive Berater an', () => {
+    const advisors = [
+        {id: 1, role:'admin', is_active:true, full_name:'Administration'},
+        {id: 2, role:'berater', is_active:true, full_name:'Aktiver Berater'},
+        {id: 3, role:'berater', is_active:false, full_name:'Gesperrter Berater'},
+    ]
+    const form = admin => renderToStaticMarkup(createElement(CustomerForm, {admin, advisors, row:{}}))
+    assert.match(form(true), /Aktiver Berater/)
+    assert.doesNotMatch(form(true), /Gesperrter Berater|Administration/)
+    assert.doesNotMatch(form(false), /advisor_id/)
+    assert.match(form(false), /name="first_name"/)
+    assert.match(form(false), /name="last_name"/)
+})
+
+test('Tabelle zeigt Nummer, Archivstatus, Aktenzugang und leere Auswahl', () => {
+    const table = rows => renderToStaticMarkup(createElement(CustomerTable, {rows}))
+    const html = table([{id:1, customer_number:'K-000001', is_archived:true}])
+    assert.match(html, /K-000001/)
+    assert.match(html, /Archiviert/)
+    assert.match(html, /Akte öffnen/)
+    assert.match(table([]), /Keine Kunden/)
+})
+
+test('Dashboard zeigt einen Ladezustand und kennzeichnet geplante Bereiche', () => {
+    const html = renderToStaticMarkup(createElement(Dashboard, {user:{full_name:'Demo'}}))
+    assert.match(html, /Aktive Kunden/)
+    assert.match(html, /…/)
+    assert.equal(html.match(/In Planung/g).length, 2)
+})
 
 test('Login maskiert das Passwort und sperrt den Button beim Laden', () => {
     const html = renderToStaticMarkup(createElement(Login, {busy:true}))
@@ -15,6 +46,32 @@ test('Login maskiert das Passwort und sperrt den Button beim Laden', () => {
     assert.match(html, /Anzeigen/)
     assert.match(html, /disabled/)
     assert.match(html, /Anmeldung läuft/)
+})
+
+test('Regulärer Build enthält selbst bei übergebenen Demo-Daten keine Schnellwahl', () => {
+    const html = renderToStaticMarkup(createElement(Login, {
+        demoAccounts: [{alias: 'admin', label: 'Administrator'}],
+    }))
+    assert.doesNotMatch(html, /Schnelllogin|Administrator/)
+})
+
+test('Lokale Schnellwahl benötigt die Backend-Liste und behält das Passwortformular', async () => {
+    const local = await createServer({
+        server: { middlewareMode: true, hmr: false }, appType: 'custom',
+        define: { 'import.meta.env.VITE_LOCAL_DEMO': JSON.stringify('true') },
+    })
+    try {
+        const { Login: DemoLogin } = await local.ssrLoadModule('/src/App.jsx')
+        assert.doesNotMatch(renderToStaticMarkup(createElement(DemoLogin)), /Schnelllogin/)
+        const demoAccounts = ['Administrator', 'Artur', 'Marius'].map(label => ({alias:label, label}))
+        const html = renderToStaticMarkup(createElement(DemoLogin, {demoAccounts, busy:true}))
+        assert.match(html, /Schnelllogin – Demo-Modus/)
+        for (const {label} of demoAccounts) assert.ok(html.includes('>' + label + '</button>'))
+        assert.match(html, /type="password"/)
+        assert.match(html, /<fieldset[^>]*disabled/)
+    } finally {
+        await local.close()
+    }
 })
 
 test('Benutzerverwaltung nur im Admin-Menü', () => {

@@ -1,0 +1,50 @@
+# Eigenständiges lokales Projekt. Nicht mit docker-compose.yml kombinieren.
+name: finansea-local-demo
+services:
+  backend:
+    build:
+      context: ./backend
+      target: local-demo
+    environment:
+      DEMO_MODE: "true"
+      APP_ENV: ${APP_ENV:-local-demo}
+      FLASK_ENV: ${FLASK_ENV:-}
+      WEBSITE_SITE_NAME: ${WEBSITE_SITE_NAME:-}
+      CONTAINER_APP_NAME: ${CONTAINER_APP_NAME:-}
+      AZURE_ENV_NAME: ${AZURE_ENV_NAME:-}
+      TRUST_NGINX: "true"
+      DATABASE_URL: sqlite:////app/instance/demo.db
+    volumes:
+      - demo_data:/app/instance
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/auth/demo', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_LOCAL_DEMO: "true"
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:80"
+    networks: [default, internal]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null && wget -qO- http://127.0.0.1/api/auth/demo | grep -q artur"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 5s
+
+networks:
+  internal:
+    internal: true
+
+volumes:
+  demo_data:

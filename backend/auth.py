@@ -63,6 +63,8 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
 
     @app.before_request
     def protect_writes():
+        if request.url_rule is None:
+            return
         if request.method in ("GET", "HEAD", "OPTIONS") or not request.path.startswith("/api/"):
             return
         token = request.headers.get("X-CSRF-Token", "")
@@ -123,6 +125,10 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
             return error("E-Mail oder Passwort ungültig.", 401)
 
         db.session.execute(db.delete(LoginFailure).where(LoginFailure.account == account))
+        return start_session(user)
+
+    def start_session(user):
+        now = int(time.time())
         db.session.execute(db.delete(LoginSession).where(
             (LoginSession.expires <= now) | (LoginSession.digest == digest(session.get("sid", "")))
         ))
@@ -252,3 +258,5 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
                                 password_hash=generate_password_hash(password)))
             db.session.commit()
             click.echo(f"{email} angelegt.")
+
+    return required, start_session

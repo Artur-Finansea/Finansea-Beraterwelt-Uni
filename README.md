@@ -20,11 +20,37 @@ Alternativ mit dem Compose-Plugin (`docker compose version`).
 docker compose up --build
 ```
 
-Das Terminal geöffnet lassen. In einem zweiten Terminal zeigt `docker compose ps` nach dem Start für beide Dienste `healthy`. Unter [localhost:8080](http://localhost:8080) erscheint die Anmeldung. [Die Status-API](http://localhost:8080/api/status) bleibt für die Healthchecks öffentlich. Nach dem Login zeigt das Dashboard den Backend-Status. Die drei Kennzahlen sind Platzhalter.
+Das Terminal geöffnet lassen. In einem zweiten Terminal zeigt `docker compose ps` nach dem Start für beide Dienste `healthy`. Unter [localhost:8080](http://localhost:8080) erscheint die Anmeldung. [Die Status-API](http://localhost:8080/api/status) bleibt für die Healthchecks öffentlich. Das Dashboard zählt die sichtbaren aktiven Kunden. Beratungen, Beratungshistorie und Aufgaben sind als geplant gekennzeichnet.
 
-### Erster Zugang für Artur, Marius und die Vorführung
+## Lokaler Schnelllogin für die Abnahme (006.1)
 
-Der Start erzeugt keine Benutzer. Nur für die lokale Demo im zweiten Terminal im Projektordner ausführen.
+Für den passwortlosen Rollenwechsel im Projektordner **nur die separate Datei** verwenden. Der normale Start oben aktiviert den Schnelllogin nicht.
+
+```powershell
+docker compose -p finansea-local-demo -f docker-compose.demo.yml up --build -d --wait
+```
+
+1. [Demo auf localhost:8081](http://localhost:8081) öffnen. Unter „Schnelllogin – Demo-Modus“ auf **Administrator**, **Artur** oder **Marius** klicken. Das normale Passwortformular bleibt verfügbar.
+2. Unter „Kunden“ den Bestand prüfen. Die Demo erzeugt automatisch nur fehlende Demo-Konten. Für vier fiktive Kunden in einer neuen Demo das folgende Kommando ausführen. Wiederholungen überschreiben keine bestehenden Demo-Akten.
+
+```powershell
+docker compose -p finansea-local-demo -f docker-compose.demo.yml exec backend flask --app app demo-customers
+```
+
+3. „Abmelden“ wählen und mit einer anderen Rolle fortfahren. Vor der ersten Änderung sehen Admins bei frisch angelegten Beispieldaten vier Kunden, Artur und Marius jeweils zwei. Für die Abnahme von 006 weiter unten kann der Rollenwechsel auf Port 8081 verwendet werden.
+4. Nach der Vorführung nur das Demo-Projekt beenden. Das eigene Volume bleibt erhalten.
+
+```powershell
+docker compose -p finansea-local-demo -f docker-compose.demo.yml down
+```
+
+**Nur für den eigenen Rechner mit fiktiven Daten.** Wer lokal Zugriff auf Port 8081 hat, kann sich dort auch als Admin anmelden. Keine echten Daten eintragen, keine Portweiterleitung oder öffentlichen Tunnel einrichten und diese Datei niemals für Azure einsetzen. Demo und Normalbetrieb haben getrennte Konten, Sitzungen und Daten. Passwortänderungen in der Demo wirken sich nicht auf Port 8080 aus. Wenn ein Demo-Konto gesperrt oder seine Rolle oder E-Mail geändert wurde, verweigert die Schnellwahl den Zugriff. Ein Neustart setzt das Konto nicht zurück.
+
+Die separate Datei setzt `DEMO_MODE=true`, verwendet das Backend-Buildziel `local-demo` und das Volume `demo_data`. Die Vorgabe für `APP_ENV` ist `local-demo`. Bei einem Startfehler die Konfiguration überprüfen. Keine Schutzprüfungen für den Betrieb auf Servern umgehen. Der reguläre Start verlangt einen deaktivierten Demo-Modus.
+
+## Regulärer Zugang auf Port 8080
+
+Der reguläre Start erzeugt keine Benutzer. Zur Einrichtung von Konten mit selbst vergebenen Passwörtern im zweiten Terminal im Projektordner ausführen.
 
 ```powershell
 docker compose exec backend flask --app app demo-users
@@ -42,6 +68,29 @@ Für jedes fehlende Konto zweimal ein eigenes Passwort mit 15 bis 128 Zeichen ei
 2. Abmelden und mit einem der beiden Beraterkonten anmelden. „Mein Profil“ zeigt die eigenen Daten. Zum Passwortwechsel bisheriges und neues Passwort eingeben und erneut anmelden.
 3. Ein vergessenes Beraterpasswort kann ein Admin neu setzen. Der Demo-Befehl ist kein Wiederherstellungsverfahren. Für den Verlust des letzten Admin-Passworts gibt es noch keinen automatisierten Wiederherstellungsweg.
 
+### Auftrag 006 · Demokunden und persönliche Abnahme
+
+Für den gemeinsamen Test dieselbe lokale Instanz mit unterschiedlichen Konten nacheinander oder in getrennten Browserprofilen verwenden. Zwei getrennte Docker-Installationen haben jeweils eigene Daten. Auf Port 8081 gelten die Demo-Befehle oben. Für den regulären Betrieb auf Port 8080 bei Bedarf zuerst `demo-users` und dann den folgenden Befehl ausführen.
+
+```powershell
+docker compose exec backend flask --app app demo-customers
+```
+
+Der optionale Befehl erzeugt je zwei fiktive Akten für Artur und Marius. Der Administrator sieht alle vier über seine Rolle. Ein erneuter Aufruf erkennt die Akten an einem internen Schlüssel, auch nach Umbenennung oder Übertragung. Er überschreibt keine Eingaben. In einem bereits genutzten Volume können weitere Kunden vorhanden sein.
+
+| Schritt | Durchführung | Erwartetes Ergebnis |
+| --- | --- | --- |
+| 1 | Artur und Marius melden sich jeweils an und notieren ihre Ausgangszahl. | Jeder sieht nur die eigenen aktiven Akten. |
+| 2 | Artur öffnet „Kunden“ und „+ Neuer Kunde“, lässt zunächst den Nachnamen leer und legt dann „Nora Fiktiv“ mit PLZ 01234 an. | Pflichtfeldprüfung greift. Nach dem Speichern erscheint eine eindeutige Nummer. Kein Beraterfeld für Artur. Seine Zahl steigt um eins. |
+| 3 | Artur sucht die Nummer, öffnet die Akte, ändert den Wohnort und speichert. | Nummer und führende Null bleiben erhalten. Die Änderung ist nach erneutem Öffnen sichtbar. |
+| 4 | Artur bricht die Archivierung einmal ab, bestätigt sie danach und sucht mit „Archiviert“. Anschließend reaktiviert er die Akte. | Abbruch ändert nichts. Archivierung senkt die aktive Zahl um eins, Reaktivierung stellt sie wieder her. |
+| 5 | Marius sucht diese Nummer vor dem Wechsel. | Kein Treffer, auch mit Status „Alle“. |
+| 6 | Als Admin die Beraterfilter vergleichen. Eine neue fiktive Akte erst ohne und dann mit aktivem Berater anlegen. | Die Anlage erfordert einen aktiven Berater. Admin sieht beide Bestände. |
+| 7 | Als Admin die Akte „Nora Fiktiv“ bearbeiten und die Übergabe von Artur an Marius bestätigen. | Artur findet die Nummer nach erneuter Suche nicht mehr. Marius kann sie aufrufen und bearbeiten. Die Summe beim Admin bleibt durch die Übergabe unverändert. |
+| 8 | Beide prüfen die Kundenansicht auch bei schmalem Browserfenster und melden sich ab. | Alle Felder und Aktionen bleiben bedienbar. Nach der Abmeldung erscheint die Anmeldung. |
+
+Je Person Datum, getesteten Stand, Ergebnis je Schritt und Abweichungen für das [Projekttagebuch](PROJEKTTAGEBUCH.md) festhalten. Keine Passwörter oder echten Kundendaten aufnehmen. Persönliche Ergebnisse erst nach tatsächlicher Prüfung eintragen.
+
 ### Sitzungen und Betrieb
 
 Die sieben manuellen Abnahmeschritte für Auftrag 005 sind im [Projekttagebuch](PROJEKTTAGEBUCH.md) dokumentiert. Artur hat alle bestanden. Marius’ persönliche Abnahme steht aus.
@@ -50,6 +99,7 @@ Die sieben manuellen Abnahmeschritte für Auftrag 005 sind im [Projekttagebuch](
 - Ohne `SECRET_KEY` erzeugt jeder Backend-Prozess einen zufälligen Schlüssel. Für den lokalen Betrieb mit einem Gunicorn-Worker reicht dies aus. Nach einem Neustart die Seite neu laden und erneut anmelden. Für mehrere Prozesse oder Azure einen gemeinsamen, dauerhaft verwalteten Zufallsschlüssel mit mindestens 32 zufälligen Bytes über die Laufzeitumgebung bereitstellen. Keine echten Schlüssel in Compose oder Git hinterlegen.
 - Lokal läuft HTTP. Erst für HTTPS `COOKIE_SECURE=true` setzen. `TRUST_NGINX=true` gilt für das isolierte Compose-Backend, vor dem Nginx den Client-IP-Header überschreibt. Bei direktem Flask-Zugriff ausgeschaltet lassen. Für Azure die Proxy-Kette erneut prüfen.
 - Beim Upgrade von Auftrag 004 ergänzt `init-db` die Tabellen `login_sessions` und `login_failures`. Die vier bestehenden Tabellen werden unverändert weiterverwendet. Das Volume beibehalten. Diese additive Änderung erfordert keine Spaltenänderung.
+- Ab Auftrag 006 ergänzt `init-db` die fehlenden Kundenspalten, eindeutige Indizes und `advisor_changes`. Bestehende Kundennummern entstehen aus der bisherigen ID. Ohne dokumentierte Altänderung wird zunächst der Erstellungszeitpunkt als Änderungszeitpunkt verwendet. Für diese Implementierung SQLite mit Unterstützung für generierte Spalten verwenden. Das Docker-Image wurde damit geprüft.
 
 ### Stoppen und erneut starten
 

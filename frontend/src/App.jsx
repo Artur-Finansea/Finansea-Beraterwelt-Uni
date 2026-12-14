@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import { api } from './api'
+import Customers from './Customers'
 
 function Password({ name = 'password', label = 'Passwort', current = false }) {
     const [show, setShow] = useState(false)
@@ -25,7 +26,7 @@ function Email({ value = '' }) {
     </label>
 }
 
-export function Login({ submit, busy, notice }) {
+export function Login({ submit, busy, notice, demoAccounts = [], quickLogin }) {
     return <main className="login">
         <section className="intro">
             <div className="wordmark"><span>F</span> Finansea</div>
@@ -46,14 +47,27 @@ export function Login({ submit, busy, notice }) {
                 <button className="btn btn-primary w-100 mt-2" disabled={busy}>
                     {busy ? 'Anmeldung läuft …' : 'Anmelden'}
                 </button>
+                {import.meta.env.VITE_LOCAL_DEMO === 'true' && demoAccounts.length > 0 &&
+                    <fieldset className="demoLogin" disabled={busy}>
+                        <legend>Schnelllogin – Demo-Modus</legend>
+                        <p>Nur lokal · Separate Demo-Datenbank</p>
+                        <div className="d-flex flex-wrap gap-2">
+                            {demoAccounts.map(({alias, label}) =>
+                                <button key={alias} type="button" className="btn flex-grow-1"
+                                    onClick={() => quickLogin(alias)}>{label}</button>)}
+                        </div>
+                    </fieldset>}
             </form>
         </section>
     </main>
 }
 
-function Dashboard({ user }) {
+export function Dashboard({ user }) {
+    const [count, setCount] = useState('…')
     const [status, setStatus] = useState('Verbindung wird hergestellt …')
     useEffect(() => {
+        api('/api/customers/count').then(data => setCount(data.active))
+            .catch(() => setCount('Nicht verfügbar'))
         api('/api/status').then(data => setStatus(data.status))
             .catch(() => setStatus('Backend nicht erreichbar'))
     }, [])
@@ -62,9 +76,11 @@ function Dashboard({ user }) {
         <h1>Berater-Dashboard</h1>
         <p>Willkommen, {user.full_name}!</p>
         <section className="row g-3 my-3" aria-label="Dashboard-Kennzahlen">
-            {['Aktive Kunden', 'Beratungsgespräche', 'Offene Aufgaben'].map(title =>
+            {['Aktive Kunden', 'Beratungsgespräche', 'Offene Aufgaben'].map((title, index) =>
                 <div className="col-md-4" key={title}>
-                    <article className="panel"><h2 className="h6">{title}</h2><strong className="fs-2">0</strong></article>
+                    <article className="panel"><h2 className="h6">{title}</h2>
+                        {index === 0 ? <strong className="fs-2">{count}</strong> : <small>In Planung</small>}
+                    </article>
                 </div>)}
         </section>
         <small role="status">Backend-Status: {status}</small>
@@ -141,11 +157,17 @@ export function Workspace({ user, page, navigate, logout, busy, children }) {
     return <>
         <header><nav className="container d-flex align-items-center flex-wrap gap-2 py-3" aria-label="Hauptnavigation">
             <div className="wordmark me-auto"><span>F</span> Finansea</div>
-            {['Dashboard', ...(user.role === 'admin' ? ['Benutzer'] : []), 'Mein Profil'].map(name =>
+            {['Dashboard', 'Kunden', ...(user.role === 'admin' ? ['Benutzer'] : []), 'Mein Profil'].map(name =>
                 <button className="btn" aria-current={page === name ? 'page' : undefined}
                     key={name} disabled={busy} onClick={() => navigate(name)}>{name}</button>)}
             <button className="btn" disabled={busy} onClick={logout}>Abmelden</button>
-        </nav></header>
+        </nav>
+        <div className="planned"><div className="container py-2 d-flex flex-wrap gap-3">
+            <strong>In Planung</strong>
+            {['Beratungen', 'Beratungshistorie', 'Aufgaben'].map(label =>
+                <span key={label} aria-disabled="true">{label}</span>)}
+        </div></div>
+        </header>
         <main className="container py-5">
             <div className="mb-4 identity">{user.full_name} · {user.role === 'admin' ? 'Administrator' : 'Berater'}</div>
             {children}
@@ -154,11 +176,20 @@ export function Workspace({ user, page, navigate, logout, busy, children }) {
 }
 
 export default function App() {
+    const [demoAccounts, setDemoAccounts] = useState([])
     const [user, setUser] = useState(undefined)
     const [users, setUsers] = useState([])
     const [page, setPage] = useState('Dashboard')
     const [busy, setBusy] = useState(false)
     const [message, setMessage] = useState(null)
+    useEffect(() => {
+        if (import.meta.env.VITE_LOCAL_DEMO !== 'true') return
+        let live = true
+        api('/api/auth/demo').then(({accounts}) => {
+            if (live && Array.isArray(accounts)) setDemoAccounts(accounts)
+        }).catch(() => { if (live) setDemoAccounts([]) })
+        return () => { live = false }
+    }, [])
     function signOut() {
         setUser(null)
         setUsers([])
@@ -215,16 +246,22 @@ export default function App() {
     }
     const notice = message && <div role="alert" className={'alert ' + (message.error ? 'alert-danger' : 'alert-success')}>{message.text}</div>
     if (user === undefined) return <main className="container py-5">Sitzung wird geprüft …</main>
-    if (!user) return <Login busy={busy} notice={notice} submit={event => {
+    if (!user) return <Login busy={busy} notice={notice} demoAccounts={demoAccounts}
+        quickLogin={import.meta.env.VITE_LOCAL_DEMO === 'true' ? alias => run(async () => {
+            setUser((await api('/api/auth/demo-login', 'POST', {alias})).user)
+        }) : undefined}
+        submit={event => {
         event.preventDefault()
         const data = Object.fromEntries(new FormData(event.currentTarget))
         run(async () => setUser((await api('/api/auth/login', 'POST', data)).user))
     }}/>
     return <Workspace user={user} page={page} navigate={navigate} busy={busy}
         logout={() => run(async () => { await api('/api/auth/logout', 'POST'); signOut() })}>
+        {demoAccounts.length > 0 && <p className="badge demoFlag">Demo-Modus · lokale Testdaten</p>}
         {notice}
         {busy && <p role="status">Anfrage läuft …</p>}
         {page === 'Dashboard' && <Dashboard user={user}/>}
+        {page === 'Kunden' && <Customers user={user} signOut={signOut}/>}
         {page === 'Benutzer' && user.role === 'admin' &&
             <Users {...{user, users, run, refresh, busy, signOut}} clear={() => setMessage(null)}/>}
         {page === 'Mein Profil' && <form className="panel narrow" onSubmit={event => {

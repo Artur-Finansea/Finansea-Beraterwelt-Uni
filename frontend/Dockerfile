@@ -5,6 +5,7 @@ RUN npm ci
 COPY index.html vite.config.js ./
 COPY src ./src
 COPY public ./public
+ARG VITE_LOCAL_DEMO=false
 RUN npm run build
 
 FROM nginx:stable-alpine

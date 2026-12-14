@@ -2,3 +2,5 @@
 !requirements.txt
 !app.py
 !auth.py
+!customers.py
+!local_demo.py

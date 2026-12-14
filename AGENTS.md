@@ -14,6 +14,7 @@ Diese Regeln gelten für das gesamte Uni-Repository von Artur und Marius.
 
 - Verständliche, kleine Änderungen mit React, Bootstrap, HTML, Flask, SQLAlchemy und SQLite umsetzen. REST-Endpunkte unter `/api` liefern JSON. Abstraktionen nur bei erkennbarem Bedarf hinzufügen.
 - Nur fiktive Kundendaten verwenden, auch in Tests, Beispielen und Screenshots. Keine Passwörter, Zugangsdaten, lokalen Datenbanken oder Geheimnisse in Git ablegen. Testpasswörter zur Laufzeit erzeugen.
+- Den Schnelllogin ausschließlich über `docker-compose.demo.yml` im lokalen Projekt `finansea-local-demo` verwenden. Das Demo-Volume, die Demo-Images und der Demo-Port gehören nicht in die reguläre Bereitstellung oder nach Azure. Bei Änderungen an der Anmeldung beide Betriebsarten einschließlich der Ablehnung im Normalbetrieb prüfen.
 - Passwörter nur als Hash speichern. Bei geschützten Anfragen Identität, aktives Konto, Rolle und Zugriff auf den konkreten Datensatz im Backend prüfen. Eingaben serverseitig validieren.
 - npm-Befehle im Ordner `frontend` oder mit `--prefix frontend` ausführen. Für Python die vorhandene virtuelle Umgebung in `backend` nutzen.
 - Den Abgabestart mit `docker-compose up --build` als Ziel berücksichtigen. Für Azure Konfiguration über Umgebungsvariablen und einen persistenten Datenpfad vorsehen. Keine lokalen Rechnerpfade oder Zugangsdaten fest einbauen.
@@ -45,6 +46,7 @@ Jede neue Funktion mit passenden Tests absichern. Bei geschützten Funktionen au
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pytest backend\tests -q
+npm.cmd test --prefix frontend
 npm.cmd run lint --prefix frontend
 npm.cmd run build --prefix frontend -- --emptyOutDir=false
 ```

@@ -31,7 +31,19 @@ Authentifizierung beantwortet die Frage, wer angemeldet ist. Flask prüft beim L
 
 Die gemeinsame Browseradresse von React und Flask ermöglicht die Anmeldung mit einem HttpOnly-Cookie. Eine serverseitige Sitzung lässt sich gezielt widerrufen, auch bei mehreren Browsern. Der Browser speichert keine Anmeldedaten im LocalStorage. Werkzeug erzeugt für jedes Passwort einen gesalzenen Hash. Der zufällige Salt sorgt dafür, dass gleiche Passwörter unterschiedliche gespeicherte Werte ergeben. Zur Prüfung wird der eingegebene Wert mit den gespeicherten Verfahrensparametern geprüft. Eine Entschlüsselung ist nicht erforderlich.
 
-Die Zugriffsregeln für Kunden, Beraterwechsel, historische Gespräche und Aufgaben bleiben vor den jeweiligen Fachfunktionen zu klären. Aus der Benutzerverwaltung folgt kein automatisches Recht auf Kundendaten.
+## Lokaler Demo-Modus für Entwicklung und Abnahme
+
+Im Normalbetrieb auf Port 8080 bleibt die Passwortprüfung erforderlich. Die separate lokale Instanz auf Port 8081 erlaubt ausschließlich die Schnellwahl der drei fiktiven Konten. Der Schnelllogin ersetzt in dieser Instanz nur den Passwortnachweis. Dieselbe Sitzungsfunktion und dieselben Rollen- und Objektprüfungen wie im regulären Betrieb bestimmen weiterhin alle Zugriffe.
+
+Ein eigener Projektname trennt Container und Netzwerke. Ein eigenes Datenvolume, ein anderer Cookie-Name und ein separater zufälliger Signaturschlüssel trennen Daten und Sitzungen. Die zusätzliche Tabelle `demo_accounts` bindet jedes Kürzel an genau eine Benutzer-ID. E-Mail, Aktivstatus und erwartete Rolle müssen bei jedem Schnelllogin weiterhin passen. Für einen Test der echten Passwortanmeldung ist der reguläre Betrieb vorgesehen.
+
+## Digitale Kundenakte ab Auftrag 006
+
+Eine Kundenakte gehört genau einem zuständigen Nutzer. Neue Zuordnungen erfordern einen aktiven Berater. Admins sehen und bearbeiten alle Kunden, auch archivierte, und müssen bei Anlage den Berater wählen. Berater dürfen nur eigene Kunden lesen, anlegen, bearbeiten, archivieren und reaktivieren. Der Server übernimmt ihre ID aus der Sitzung. Die Kundennummer ist unabhängig vom Betreuer.
+
+Beim Wechsel ändert sich `customers.advisor_id`. Eine Zeile in `advisor_changes` verbindet die Kunden-ID mit bisherigem und neuem Berater, dem ausführenden Admin und dem Zeitpunkt. Frühere Beratungen behalten ihre eigene Berater-ID. Aufgaben bleiben ihren bisherigen Nutzern zugewiesen. Die späteren Leserechte an Gesprächsnotizen und Aufgaben sind gesondert zu klären.
+
+Vor- und Nachname sind Pflicht. Anrede, Geburtsdatum, E-Mail, Festnetz, Mobilfunk und die Anschrift mit Straße, Hausnummer, fünfstelliger PLZ und Wohnort sind optional. Die PLZ ist Text, damit führende Nullen erhalten bleiben. Das Dashboard zählt nur aktive Akten des jeweils erlaubten Bestands.
 
 ## Technischer Rahmen
 

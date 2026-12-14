@@ -1,6 +1,26 @@
 # Änderungsprotokoll
 
+## 14.12.2026 – Tagesabschluss
+
+- Stand von 006 und 006.1 gemeinsam für GitHub freigegeben. Keine weiteren Funktionsänderungen.
+- 35 Backend- und 8 Frontend-Tests erneut bestanden. Lint, Build und beide Compose-Konfigurationen erfolgreich geprüft.
+- Persönliche Abnahme von Auftrag 006 durch Artur und Marius weiterhin offen. [Prüfablauf für den nächsten Termin](ROADMAP.md) festgehalten.
+
+## 14.12.2026 – Auftrag 006.1 · Lokaler Schnelllogin
+
+- Separate [Demo-Konfiguration](docker-compose.demo.yml) auf Port 8081 mit eigenem Datenvolume, Cookie und Backend-Buildziel hinzugefügt. Nur die drei festgelegten aktiven Demo-Konten erhalten eine Schnellwahl.
+- Gemeinsamen Sitzungsstart für beide Anmeldewege eingerichtet. Regulärer Build ohne Schnelllogin, Startabbruch bei unzulässiger Demo-Konfiguration.
+- 35 Backend- und acht Frontend-Tests bestanden. Beide Docker-Instanzen und alle drei Rollen im Browser geprüft. [Startanleitung](README.md) und [Prüfprotokoll](PROJEKTTAGEBUCH.md) ergänzt.
+
+## 14.12.2026 – Auftrag 006 · Kundenverwaltung
+
+- Suchbare Kundenliste, Filter, Kundenakte, Archivierung, Reaktivierung und aktive Kundenzahl ergänzt. Geplante Bereiche gekennzeichnet.
+- SQLite additiv erweitert. Zuständigkeit serverseitig geprüft und Übergaben mit bisherigem und neuem Berater protokolliert.
+- `demo-customers` zur ausdrücklichen Erzeugung fiktiver Daten und [persönliche Prüfanleitung](README.md) ergänzt. 23 Backend- und sechs Frontend-Tests bestanden.
+
 ## 14.12.2026 – Auftrag 005 · Anmeldung und Benutzerverwaltung
+
+- [Commit 022361c](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/022361c4b5c5704223582d84c5ef16103693e5cb) auf GitHub bestätigt.
 
 - Artur hat alle sieben manuellen Prüfungen bestanden. Marius’ persönliche Abnahme steht aus.
 
