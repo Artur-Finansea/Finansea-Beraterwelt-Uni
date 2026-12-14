@@ -68,7 +68,9 @@ def test_init_db_creates_all_tables_and_enables_foreign_keys(app):
             text("PRAGMA foreign_keys")
         ).scalar_one()
 
-    assert table_names == {"consultations", "customers", "tasks", "users"}
+    assert table_names == {
+        "consultations", "customers", "tasks", "users", "login_sessions", "login_failures",
+    }
     assert foreign_keys_enabled == 1
 
 

@@ -145,3 +145,102 @@ Die entsprechenden Dateien in `frontend` bleiben für `npm ci` verfügbar. Ergä
 **Ausarbeitung und Präsentation.** Der Vergleich zwischen den lokalen npm-Dateien und dem benötigten Frontend-Lockfile zeigt, wie das Team lokale Installationen von den für einen reproduzierbaren Build erforderlichen Dateien trennt.
 
 **Offen.** Die Dateiliste zur Freigabe vorlegen. Vorgesehene Nachricht „Docker-Integration und reproduzierbare Bereitstellung implementiert“. Erst nach Zustimmung committen. Eine Veröffentlichung erfordert eine gesonderte Freigabe.
+
+## 14.12.2026 – Auftrag 004 veröffentlichen und aus einem frischen Checkout starten
+
+**Aufgabe und Ausgangslage.** Der Auftraggeber gab die 17 vorgemerkten Dateien zum Commit frei. Der Push auf `origin/main` war an einen unveränderten Remote-Stand und Konfliktfreiheit gebunden. Ziel war ein Start direkt aus dem veröffentlichten Stand bei weiterlaufender Anwendung auf Port 8080.
+
+**Git-Ergebnis.** Vor dem Commit und unmittelbar vor dem Push zeigte GitHub ausschließlich `main` auf `f3f7c37`. Nach dem Commit war das Arbeitsverzeichnis sauber und der lokale Branch einen Commit voraus. Git bestätigte den regulären Fast-Forward ohne Force. Nach dem Push stimmten lokales HEAD, `origin/main`, die direkte GitHub-Abfrage und der frische Klon überein.
+
+- [Commit 231acbbc93526bf82c2fe0555378e088f0c1ccc8](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/231acbbc93526bf82c2fe0555378e088f0c1ccc8)
+- Nachricht „Docker-Integration und reproduzierbare Bereitstellung implementiert“
+- 17 Dateien mit 547 hinzugefügten und 12 entfernten Zeilen. Die vollständige Dateiliste steht im verlinkten Commit.
+
+**Problem, Entscheidung und Lösung.** Port 8080 war bereits belegt. Im frischen GitHub-Klon unter `instance/checkout-004-231acbb` erhielt das Testprojekt `finansea-check-004-231acbb` einen eigenen Namen für Container, Netzwerke und Volume. Eine nur über die Standardeingabe übergebene Compose-Ergänzung ersetzte die Portliste aus `docker-compose.yml`. Der Checkout blieb unverändert.
+
+```yaml
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1::80"
+```
+
+**Durchgeführte Prüfungen.** Der Aufruf mit `docker-compose`, separatem Projektnamen, beiden Konfigurationsquellen und `up --build -d --wait --wait-timeout 90` baute beide Images. Die Container meldeten jeweils `healthy`. Über den von Docker vergebenen Port 63551 lieferten Startseite, JavaScript, CSS und `/api/status` HTTP 200. Die API meldete „Backend läuft erfolgreich“. Die lesende Prüfung von `finansea-check-004-231acbb_sqlite_data` unter `/app/instance` bestätigte die vier leeren Tabellen users, customers, consultations und tasks.
+
+Nach `down` ausschließlich für das Testprojekt liefen dieselben beiden ursprünglichen Container weiterhin mit Status `healthy`. Die API auf Port 8080 antwortete mit HTTP 200. Testvolume und ignorierter Klon blieben erhalten. Der Test nutzte dieselbe Docker-Installation. Die vorherigen Browser-, Persistenz- und Python-Tests wurden in diesem Schritt nicht wiederholt.
+
+**Dateien, Beiträge und KI.** Der Auftraggeber erteilte die Freigaben und definierte die Isolation. Codex führte Git-Abgleich, Commit, Push, Klon, Docker- und HTTP-Prüfungen durch. Aus den Git-Ausgaben sind keine weiteren individuellen Teambeiträge für diesen Schritt ableitbar. Nach dem Push wurden `PROJEKTTAGEBUCH.md`, `ROADMAP.md`, `CHANGELOG.md` und `ENTWICKLUNGSBERICHT.md` lokal ergänzt. Keine neue Anwendungsfunktion.
+
+**Ausarbeitung und Präsentation.** Die übereinstimmende Commit-ID belegt, welche Version geprüft wurde. Die leeren Tabellen zeigen, dass der veröffentlichte Stand ohne Übernahme der lokalen Datenbank startet. Das ist ein konkreter Nachweis für die Seminarabgabe auf der getesteten Umgebung.
+
+**Offen.** Die nachträgliche Dokumentation braucht für einen weiteren Commit und Push eine neue Freigabe. Als nächster fachlicher Schritt stehen Rollen und Anmeldung an.
+
+## 14.12.2026 – Auftrag 005 · Authentifizierung und Benutzerverwaltung
+
+**Ausgangslage und Ziel.** Im Stand `231acbb` existierten Nutzer und Rollen als Datenmodell. Das Dashboard war frei erreichbar. Ziel war ein geschützter Zugang mit Benutzerverwaltung für Administratoren, eigenem Profil für Berater und einem reproduzierbaren Demo-Ablauf. Der GitHub-Abgleich zeigte denselben Commit wie lokal. Frühere Dokumentationsnachträge blieben erhalten.
+
+**Umsetzung.** Flask stellt Anmeldung, Abmeldung, eigenes Profil und Passwortänderung sowie die administrative Liste, Anlage, Änderung, Deaktivierung, Reaktivierung und Passwortzurücksetzung bereit. Es gibt keine öffentliche Registrierung und keine Löschroute. Die Oberfläche zeigt beim Start das Login oder prüft eine vorhandene Sitzung. Das Dashboard behält die Statusanzeige und die drei Platzhalter. Für die Demo legt der CLI-Befehl `demo-users` nur fehlende Konten mit verdeckter Passwortabfrage an.
+
+**Entscheidung für Sitzungen.** Der Browser und die API verwenden denselben Ursprung. Ein signiertes HttpOnly-Cookie reicht damit als Sitzungsnachweis. Der Browser muss keine Kennung über JavaScript dauerhaft speichern. Flask prüft die Kennung gegen eine widerrufbare Sitzung in SQLite. Nach einem Passwortwechsel werden auch Sitzungen anderer Browser beendet. Die maximale Dauer beträgt acht Stunden. Ein CSRF-Wert im zusätzlichen Anfrageheader schützt schreibende Zugriffe einschließlich Login und Logout.
+
+**Code für die Präsentation.** Authentifizierung prüft die Identität. In `backend/auth.py` erzeugt Werkzeug beim Anlegen eines Kontos aus einem zufälligen Salt, dem Passwort und den Verfahrensparametern einen Hash. Beim Login prüft Werkzeug mit den gespeicherten Parametern, ob die Eingabe passt. Der Dummy-Hash ermöglicht auch für unbekannte Adressen eine vergleichbare Passwortprüfung.
+
+```python
+user.password_hash = generate_password_hash(data["password"])
+```
+
+```python
+matches = check_password_hash(user.password_hash if user else dummy_hash, password)
+```
+
+Autorisierung entscheidet anschließend über den Zugriff. Dieser Ausschnitt aus dem wiederverwendbaren Dekorator prüft die aktuelle Datenbankrolle. Eine ausgeblendete Schaltfläche allein könnte direkte API-Aufrufe nicht verhindern.
+
+```python
+if admin and g.user.role != "admin":
+    return error("Keine Berechtigung.", 403)
+```
+
+**Datenbank und Konflikte.** Der bestehende Befehl `init-db` erzeugt über `db.create_all()` die beiden zusätzlichen Tabellen `login_sessions` und `login_failures`. Bestehende Tabellen und Datensätze bleiben erhalten. Um parallele Änderungen am letzten aktiven Administrator unter SQLite zu koordinieren, beginnt die Schreibtransaktion vor Rollenprüfung und Zählung mit `BEGIN IMMEDIATE`. Bei einem Datenbankwechsel muss diese Logik überprüft werden.
+
+**Aufgetretene Probleme.** Im ersten erweiterten Testlauf bestanden 13 von 14 Tests. Ein Löschversuch ohne CSRF-Header lieferte HTTP 403. Die korrigierte Testanfrage sendet ein gültiges Token und erreicht die Methodenprüfung mit HTTP 405. Zwei weitere Tests prüfen den Übergang vom alten Schema sowie das Secure-Attribut für HTTPS. Für das IP-Limit überschreibt Nginx den Quelladressheader. Nur hinter dem internen Proxy vertraut das Backend diesem Wert.
+
+**Tatsächliche Prüfungen.**
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Bestehende Tests und neue API-Tests | 16 von 16 bestanden in 10,02 Sekunden. Unter anderem Cookie-Wiederverwendung nach Logout, Loginfehler, Fehlversuchslimit, CSRF, Rollen, letzte Admin-Rolle, doppelte E-Mail und Sitzungswiderruf |
+| Migration | Simuliertes altes Schema mit vier Tabellen zweimal initialisiert. Sechs Tabellen vorhanden und Anmeldung mit dem bisherigen Passwort erfolgreich |
+| React und API-Client | Drei Tests bestanden. Maskierung und Ladezustand, rollenabhängige Navigation sowie CSRF-Header und Fehlerweitergabe |
+| Werkzeuge | `pip check`, Oxlint, Vite-Build, `docker-compose config -q` und `nginx -t` erfolgreich |
+| Isolierter Docker-Test | Leeres Volume ohne automatische Nutzer. CLI über den Flask-Testläufer im Container zweimal ausgeführt. Browser auf Port 49628 mit drei Demo-Konten und einem zusätzlich angelegten Testkonto |
+| Browser | Admin angemeldet, Konto angelegt, deaktiviert, reaktiviert und Passwort zurückgesetzt. Als Berater ohne Admin-Menü angemeldet, eigenes Passwort geändert, erneut angemeldet und abgemeldet |
+| Abschließender Proxy-Test | Nach der Anpassung des IP-Headers blieben beim erneuten Build alle vier Testkonten erhalten. Unbekannter Login mit CSRF ergab HTTP 401 auf Port 53681. Testpasswörter durch Zufallswerte ersetzt und isoliertes Projekt ohne Volume-Löschung heruntergefahren |
+| Reguläres Compose-Projekt | Auf Port 8080 beide Dienste gesund, Startseite HTTP 200, Profil ohne Anmeldung HTTP 401. Vorhandenes Volume mit sechs Tabellen, null Konten |
+
+**Geänderte Dateien.** Neu entstanden `backend/auth.py`, `backend/tests/test_auth.py`, `frontend/src/api.js` und `frontend/tests/auth.test.js`. Angepasst wurden `backend/app.py`, `backend/tests/test_database.py`, `backend/Dockerfile`, `backend/.dockerignore`, `docker-compose.yml`, `frontend/nginx.conf`, `frontend/package.json`, `frontend/src/App.jsx`, `frontend/src/main.jsx`, `frontend/src/index.css`, `README.md`, `PROJECT.md`, `ROADMAP.md`, `CHANGELOG.md`, `ENTWICKLUNGSBERICHT.md` und dieses Tagebuch.
+
+**Beiträge und KI-Einsatz.** Der eingefügte Entwicklungsauftrag definierte Rollen, Umfang, Demo-Konten und Abnahmekriterien. Codex erstellte die Implementierung, wertete technische Quellen aus, führte Tests einschließlich Browserbedienung durch und dokumentierte die Ergebnisse. Zu einzelnen Beiträgen von Artur und Marius an Auftrag 005 liegen keine weiteren belegbaren Angaben vor. Die verwendeten Namen bezeichnen fiktive Demo-Konten.
+
+**Ausarbeitung und Präsentation.** Eine Demonstration kann mit dem Rollenvergleich beginnen. Danach lässt sich an zwei Sitzungen desselben Kontos zeigen, warum serverseitiger Widerruf wichtig ist. Der automatisierte Test `test_password_change_ends_all_sessions` liefert dafür einen reproduzierbaren Nachweis.
+
+**Offen.** Keine Veröffentlichung ohne Freigabe. Vor dem Onlinebetrieb HTTPS, gemeinsame Schlüsselverwaltung, vertrauenswürdige Proxy-Kette und Wiederherstellung des letzten Admin-Zugangs prüfen. Vor der Kundenverwaltung die fachlichen Zugriffsrechte klären.
+
+## 14.12.2026 – Nachtrag zu Auftrag 005 · Persönliche Abnahme durch Artur
+
+**Auftrag und Ausgangslage.** Nach der technischen Prüfung sollte die persönliche Abnahme dokumentiert und der Stand zur Veröffentlichung geprüft werden. Quelle ist Arturs Rückmeldung im Auftragsverlauf. Seine sieben manuellen Prüfungen waren erfolgreich.
+
+| Arturs Prüfung | Ergebnis |
+| --- | --- |
+| Login-Seite wird korrekt angezeigt | Bestanden |
+| Anmeldung als Administrator | Bestanden |
+| Benutzerverwaltung erreichbar | Bestanden |
+| Abmeldung | Bestanden |
+| Anmeldung als Artur | Bestanden |
+| Artur hat als Berater keinen Zugriff auf die Benutzerverwaltung | Bestanden |
+| Falsches Passwort wird abgelehnt | Bestanden |
+
+**Beiträge und offene Aufgaben.** Artur hat Auftrag 005 persönlich abgenommen. Marius’ persönliche Abnahme steht aus. Codex ergänzte diesen Nachtrag, README, Projektkonzept, Roadmap, Änderungsprotokoll und Entwicklungsbericht und prüfte den freigegebenen Git-Stand. Es gab keine neue Anwendungsfunktion.
+
+**Technische Prüfung.** GitHub und der lokale Ausgangsstand stimmten auf `231acbb` überein. Nach einem DNS-Fehler in der eingeschränkten Umgebung gelang die direkte Remote-Abfrage. Erneut bestanden 16 Backend- und drei Frontend-Tests, Lint, Build und Compose-Konfigurationsprüfung. Für die Dateiauswahl wurden explizite Pfade verwendet, damit lokale Daten nicht mit veröffentlicht werden.
+
+**Präsentation.** Der Vergleich zwischen Admin und Berater ergänzt den oben gezeigten Code `@required(admin=True)` in `backend/auth.py`. Die persönliche Prüfung der Oberfläche und der automatisierte direkte API-Test belegen unterschiedliche Ebenen der Zugriffskontrolle.

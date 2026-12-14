@@ -1,5 +1,39 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+## 14.12.2026 – Auftrag 005 · Persönliche Abnahme
+
+Artur bestätigte alle sieben manuellen Prüfschritte zur Anmeldung, Abmeldung und Rollentrennung. Marius’ persönliche Abnahme steht aus. Das [Abnahmeprotokoll](PROJEKTTAGEBUCH.md) ergänzt die automatisierten Tests. Auf Basis von `231acbb` wurde das Dashboard hinter eine Anmeldung gestellt. Der erste Zugang wird ausdrücklich mit `docker compose exec backend flask --app app demo-users` eingerichtet. Siehe [Startanleitung](README.md) und [Rollenmatrix](PROJECT.md).
+
+### API und Sitzungsablauf
+
+| Methode und Pfad | Eingabe oder Rückgabe | Zugriff |
+| --- | --- | --- |
+| GET `/api/auth/csrf` | `csrf` für den Header `X-CSRF-Token` | Auch vor der Anmeldung |
+| POST `/api/auth/login` | `email`, `password` → `user`, neues `csrf` und Cookie | Aktiviertes Konto |
+| GET `/api/auth/me` | `user` mit ID, Name, E-Mail, Rolle und Aktivstatus | Eigene Sitzung |
+| POST `/api/auth/logout` | Leeres JSON-Objekt, HTTP 204 | Eigene Sitzung |
+| POST `/api/auth/change-password` | `current_password`, `new_password`, HTTP 204 | Eigenes Konto |
+| GET `/api/users` | `users` ohne Passwort-Hashes | Admin |
+| POST `/api/users` | `full_name`, `email`, `password`, optional `role` und `is_active` | Admin |
+| PATCH `/api/users/<id>` | Teilmenge von `full_name`, `email`, `role`, `is_active` | Admin |
+| POST `/api/users/<id>/reset-password` | `new_password`, HTTP 204 | Admin für andere Konten |
+
+React holt vor jedem Schreibzugriff den CSRF-Wert und sendet JSON mit dem passenden Header. Flask vergleicht den Wert mit der signierten Sitzung. Das Cookie enthält eine zufällige Sitzungskennung. Nur deren SHA-256-Prüfwert steht mit Nutzer-ID und Ablaufzeit in der Sitzungstabelle. Passwort-Hashes erzeugt separat Werkzeug. Beim Logout wird eine Sitzung widerrufen, bei Passwort-, Rollen-, E-Mail- oder Aktivitätsänderungen alle Sitzungen des betroffenen Kontos. Die Oberfläche prüft den Zugang bei erneutem Fensterfokus und regelmäßig alle 30 Sekunden. Das Backend prüft jede geschützte Anfrage sofort.
+
+### Prüfung und Einschränkungen
+
+16 Backend-Tests bestanden in 10,02 Sekunden. Drei Frontend-Tests, Oxlint, Vite-Build, pip-Abhängigkeitsprüfung, Compose-Konfiguration und Nginx-Prüfung erfolgreich. Im isolierten Compose-Projekt funktionierten der Admin- und Beraterablauf im Browser, einschließlich Kontoneuanlage, Deaktivierung und Reaktivierung, Passwortreset, Passwortwechsel und erneuter Anmeldung. Der letzte Proxy-Abgleich wurde anschließend per HTTP geprüft. Das reguläre Projekt lieferte HTTP 200 für die Startseite und ohne Login HTTP 401 für die Profil-API.
+
+Der Admin vergibt beim Reset ein neues Passwort. Ein erzwungener Wechsel beim nächsten Login und ein Wiederherstellungsverfahren für den letzten Administrator sind offen. Die letzte Admin-Rolle wird unter SQLite durch eine vor der Prüfung reservierte Schreibtransaktion geschützt. Bei einem Wechsel auf eine andere Datenbank muss die Sperrstrategie angepasst werden. Die Fehlversuchsgrenzen gelten pro Konto und Quelladresse. Ein gemeinsamer Proxy kann mehrere Nutzer betreffen. Kein Azure- oder echter HTTPS-Test, keine neue Kundenverwaltung. Als Nächstes Rechte für Kundenzuordnungen abstimmen.
+
+### Technische Quellen
+
+Für die Umsetzung herangezogen wurden die [Flask-Hinweise zu Cookies](https://flask.palletsprojects.com/en/stable/web-security/), die [OWASP-Empfehlungen zur Anmeldung](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) und der [OWASP-Leitfaden zum CSRF-Schutz](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+## Archiv · Stand von Auftrag 004 vor Einführung der Anmeldung
+
+**Nachtrag vom 14.12.2026.** Auftrag 004 ist als [231acbb](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/231acbbc93526bf82c2fe0555378e088f0c1ccc8) auf GitHub veröffentlicht. Der isolierte Compose-Start aus dem frischen GitHub-Klon war erfolgreich. Beide Dienste waren gesund, die API lieferte HTTP 200 und das separate Volume enthielt vier leere Tabellen. Die Angaben zum offenen Checkout und Git-Stand im folgenden Bericht beziehen sich auf die Zeit vor der Veröffentlichung. [Prüfprotokoll im Projekttagebuch](PROJEKTTAGEBUCH.md)
+
 **14. Dezember 2026 · Artur und Marius · Internet-Technologien in der Praxis**
 
 Das genehmigte Uni-Projekt ist ein lokal lauffähiger Prototyp. React kann den Flask-Status anzeigen. Für Versicherungsberater fehlt noch der vollständige Ablauf von der Anmeldung bis zur dokumentierten Beratung. **Auftrag 004 ist lokal umgesetzt und getestet.** Beide Dienste laufen unter Docker Desktop. Die [Startanleitung](README.md) beschreibt den Betrieb.

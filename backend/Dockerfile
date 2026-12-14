@@ -7,6 +7,6 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && useradd --system --user-group finansea \
     && mkdir instance && chown finansea:finansea instance
 
-COPY app.py .
+COPY app.py auth.py ./
 USER finansea
 CMD ["sh", "-c", "flask --app app init-db && exec gunicorn --bind 0.0.0.0:8000 app:app"]

@@ -1,9 +1,42 @@
-html,
-body,
-#root {
-  min-height: 100%;
-}
-
-body {
-  min-width: 320px;
+:root { --ink:#102e47; --petrol:#006e70; --line:#d5e2e7 }
+body { margin:0; min-width:320px; background:#f3f7f9; color:var(--ink); font-family:system-ui,sans-serif }
+h1,h2,.wordmark { font-weight:700; letter-spacing:-.035em }
+h1 { font-size:clamp(1.7rem,4vw,2.4rem) }
+small,.identity { color:#50697b }
+label { font-weight:600; font-size:.94rem }
+.form-control,.form-select,.btn { padding:.68rem .95rem; border-radius:.65rem }
+.form-control,.form-select { margin-top:.4rem; border-color:#b8ccd4 }
+.input-group { margin-top:.4rem }
+.input-group .form-control { margin:0 }
+.form-control:focus,.form-select:focus { border-color:var(--petrol); box-shadow:0 0 0 .2rem #00797c22 }
+.reveal { border:1px solid #b8ccd4; color:var(--petrol); font-size:.85rem }
+.btn-primary { --bs-btn-bg:var(--petrol); --bs-btn-border-color:var(--petrol); --bs-btn-hover-bg:#005658; --bs-btn-hover-border-color:#005658; font-weight:600 }
+.login { display:grid; grid-template-columns:46% 54%; min-height:100svh; background:white }
+header,.intro { color:white; background:#0b2943 }
+.intro { display:flex; flex-direction:column; justify-content:space-between; padding:clamp(2rem,6vw,7rem); position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(145deg,#09233e 15%,#0a4053 65%,#006967) }
+.intro::before { content:""; position:absolute; width:95%; aspect-ratio:1; right:-46%; bottom:-23%; border-radius:50%; border:1px solid #8ce2d640; box-shadow:0 0 0 48px #72ede909,0 0 0 96px #72ede909,0 0 0 144px #72ede909; z-index:-1 }
+.wordmark { display:flex; align-items:center; gap:.65rem; font-size:1.55rem }
+.wordmark span { display:grid; place-items:center; background:#8ce4d0; width:2.35rem; height:2.35rem; border-radius:.7rem .7rem .7rem .12rem; color:#082e42; font-style:italic }
+.eyebrow { font-weight:700; font-size:.78rem; color:var(--petrol); letter-spacing:.16em; text-transform:uppercase }
+.intro .eyebrow,.intro small { color:#9fe6d9 }
+.intro h1 { font-size:clamp(2.5rem,5vw,5.4rem); line-height:1.06; margin-bottom:1.4rem }
+.loginForm { display:grid; place-items:center; padding:2rem }
+.loginForm form { width:min(100%,25rem) }
+.loginForm h2 { font-size:2.25rem }
+.loginForm h2+p { color:#526a79 }
+header .btn { color:white }
+header .btn:hover,header .btn:focus-visible,header .btn[aria-current] { color:#adf2e6; background:#ffffff19 }
+.panel { padding:clamp(1rem,3vw,2rem); background:white; border:1px solid var(--line); border-radius:1rem; box-shadow:0 8px 26px #173a5206; overflow-wrap:anywhere }
+.narrow { max-width:34rem }
+.account { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1rem 0 }
+.account+.account { border-top:1px solid var(--line) }
+.account .btn { font-size:.86rem }
+@media(max-width:800px) {
+    .login { grid-template-columns:100%; grid-template-rows:auto 1fr }
+    .intro { padding:1.6rem; gap:2rem }
+    .intro h1 { font-size:2.25rem; margin-bottom:0 }
+    .intro small,.intro h1+p,.intro .eyebrow { display:none }
+    .loginForm { padding:2rem 1.5rem }
+    header .wordmark { width:100% }
+    header .btn { font-size:.85rem; padding:.45rem }
 }

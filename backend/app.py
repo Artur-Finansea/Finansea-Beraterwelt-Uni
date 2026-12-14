@@ -1,4 +1,6 @@
 import os
+import secrets
+from datetime import timedelta
 import sqlite3
 from pathlib import Path
 
@@ -7,6 +9,11 @@ from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+
+if __package__:
+    from .auth import register_auth
+else:
+    from auth import register_auth
 
 
 db = SQLAlchemy()
@@ -196,6 +203,21 @@ class Task(db.Model):
     )
 
 
+class LoginSession(db.Model):
+    __tablename__ = "login_sessions"
+    digest = db.Column(db.String(64), primary_key=True)
+    user_id = db.Column(db.ForeignKey("users.id"), nullable=False, index=True)
+    expires = db.Column(db.BigInteger, nullable=False, index=True)
+
+
+class LoginFailure(db.Model):
+    __tablename__ = "login_failures"
+    id = db.Column(db.Integer, primary_key=True)
+    account = db.Column(db.String(64), nullable=False, index=True)
+    address = db.Column(db.String(64), nullable=False, index=True)
+    timestamp = db.Column(db.BigInteger, nullable=False, index=True)
+
+
 def create_app(test_config=None):
     backend_directory = Path(__file__).resolve().parent
     instance_directory = backend_directory / "instance"
@@ -207,6 +229,15 @@ def create_app(test_config=None):
     database_path = instance_directory / "finansea.db"
 
     app.config.from_mapping(
+        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
+        SESSION_COOKIE_NAME="finansea_session",
+        TRUST_NGINX=os.getenv("TRUST_NGINX") == "true",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "false").lower() in {"1", "true", "yes"},
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        SESSION_REFRESH_EACH_REQUEST=False,
+        MAX_CONTENT_LENGTH=16384,
         SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL") or f"sqlite:///{database_path.as_posix()}",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
@@ -215,6 +246,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    register_auth(app, db, User, LoginSession, LoginFailure)
 
     @app.route("/")
     def home():

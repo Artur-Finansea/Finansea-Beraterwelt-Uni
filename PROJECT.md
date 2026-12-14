@@ -17,7 +17,21 @@ Nach der Anmeldung soll ein Berater anstehende Arbeit überblicken, einen Kunden
 | Uni-Abgabe | Aus einem frischen Checkout mit `docker-compose up --build` starten. |
 | Onlinebetrieb | Später auf Microsoft Azure bereitstellen und über `beraterwelt.finansea.de` anbinden. |
 
-Die genauen Rechte beider Rollen sind noch festzulegen. Ein Vorschlag für die Planung ist, dass Administratoren Konten verwalten und Berater nur eigene Kunden sowie zugewiesene Aufgaben sehen. Vor der Umsetzung klären, wie Kundenübergaben, historische Gespräche und Aufgaben anderer Berater behandelt werden und ob Administratoren Kundendaten sehen dürfen.
+## Rechte und Anmeldung ab Auftrag 005
+
+Authentifizierung beantwortet die Frage, wer angemeldet ist. Flask prüft beim Login die E-Mail-Adresse, den Passwortnachweis und den Aktivstatus. Autorisierung legt fest, was dieses Konto tun darf. Flask liest dafür bei geschützten Anfragen die Sitzung und den Nutzer aus der Datenbank.
+
+| Aktion | Berater | Administrator |
+| --- | --- | --- |
+| Dashboard, eigenes Profil und eigenes Passwort ändern | Ja | Ja |
+| Konten auflisten, anlegen, bearbeiten, deaktivieren oder reaktivieren | Nein | Ja |
+| Passwort eines anderen Kontos zurücksetzen | Nein | Ja |
+| Letzten aktiven Administrator deaktivieren oder herabstufen | Nein | Nein |
+| Öffentliche Registrierung oder Konten physisch löschen | Nein | Nein |
+
+Die gemeinsame Browseradresse von React und Flask ermöglicht die Anmeldung mit einem HttpOnly-Cookie. Eine serverseitige Sitzung lässt sich gezielt widerrufen, auch bei mehreren Browsern. Der Browser speichert keine Anmeldedaten im LocalStorage. Werkzeug erzeugt für jedes Passwort einen gesalzenen Hash. Der zufällige Salt sorgt dafür, dass gleiche Passwörter unterschiedliche gespeicherte Werte ergeben. Zur Prüfung wird der eingegebene Wert mit den gespeicherten Verfahrensparametern geprüft. Eine Entschlüsselung ist nicht erforderlich.
+
+Die Zugriffsregeln für Kunden, Beraterwechsel, historische Gespräche und Aufgaben bleiben vor den jeweiligen Fachfunktionen zu klären. Aus der Benutzerverwaltung folgt kein automatisches Recht auf Kundendaten.
 
 ## Technischer Rahmen
 
@@ -27,5 +41,7 @@ Die genauen Rechte beider Rollen sind noch festzulegen. Ein Vorschlag für die P
 - Git und [GitHub](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni) dienen der Zusammenarbeit. Entwicklungsregeln stehen in [AGENTS.md](AGENTS.md).
 
 ## Abnahme
+
+Artur hat Auftrag 005 persönlich mit sieben bestandenen Prüfungen abgenommen. Marius’ persönliche Abnahme steht aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).

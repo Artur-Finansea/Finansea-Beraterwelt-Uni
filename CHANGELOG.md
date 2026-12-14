@@ -1,5 +1,18 @@
 # Änderungsprotokoll
 
+## 14.12.2026 – Auftrag 005 · Anmeldung und Benutzerverwaltung
+
+- Artur hat alle sieben manuellen Prüfungen bestanden. Marius’ persönliche Abnahme steht aus.
+
+- Sitzungen, CSRF-Prüfung, Fehlversuchslimits und serverseitige Rollenprüfung eingeführt. Zwei zusätzliche Tabellen speichern Sitzungen und Fehlversuche.
+- Konto-API und React-Oberfläche für Anmeldung, Profil, Passwortwechsel und Administration ergänzt. Keine öffentliche Registrierung oder physische Kontolöschung.
+- Interaktiven Befehl `demo-users` für drei fiktive Konten hinzugefügt. Bestehende Konten bleiben unverändert.
+- 16 Python- und drei Frontend-Tests bestanden. Lint, Build, Browserablauf und Compose-Start geprüft. Einzelheiten im [Projekttagebuch](PROJEKTTAGEBUCH.md).
+
+## 14.12.2026 – Auftrag 004 veröffentlicht
+
+- [231acbb](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/231acbbc93526bf82c2fe0555378e088f0c1ccc8) auf GitHub bestätigt. Build und Start aus einem frischen Klon mit isoliertem Compose-Projekt erfolgreich. Einzelheiten im [Projekttagebuch](PROJEKTTAGEBUCH.md).
+
 ## 14.12.2026 – Abnahme und Commit-Vorbereitung
 
 - Auftrag 004 akzeptiert. Ausschlüsse für die npm-Dateien im Projektstamm und SQLite-Begleitdateien ergänzt.
