@@ -1,5 +1,13 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+## 15.12.2026 – Übergabe nach Arturs Abnahme
+
+Artur bestätigte für den [Funktionsstand 50fe95a](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/50fe95a) alle 10 manuellen Prüfungen der Kundenverwaltung einschließlich Rollenrechten und Beraterwechsel sowie alle 5 Prüfungen des Demo-Schnelllogins. **Marius’ persönliche Abnahme von 005, 006 und 006.1 bleibt offen.**
+
+Codex wiederholte die automatisierten Prüfungen. 35/35 Backend- und 8/8 Frontend-Tests, Lint, Build und beide Compose-Konfigurationen bestanden. Die Docker-Volumes sind getrennt. Das reguläre Backend-Image enthielt kein Demo-Modul und antwortete auf beide Demo-Routen mit HTTP 404. Die lokale Demo verweigerte den Schnelllogin ohne CSRF-Token mit HTTP 403. Der reguläre Start mit Demo-Schalter sowie der Demo-Start mit simuliertem Azure-Merkmal brachen wie vorgesehen ab. Kein neuer Browserlauf und kein Test auf Azure.
+
+**Weiterarbeit.** Marius’ Ergebnisse im Tagebuch ergänzen. Vor der Umsetzung von Erstgespräch und Historie gemeinsam festlegen, wer nach einem Beraterwechsel frühere Notizen lesen darf. Die folgenden Abschnitte dokumentieren den damaligen Stand.
+
 ## 14.12.2026 – Tagesabschluss
 
 **Die persönliche Abnahme von Auftrag 006 durch Artur und Marius steht aus.** Die Freigabe für Commit und Push gilt für den getesteten Zwischenstand. Die digitale Kundenakte und der isolierte Demo-Schnelllogin 006.1 sind umgesetzt. Zum Tagesabschluss wurden nur Dokumente ergänzt.

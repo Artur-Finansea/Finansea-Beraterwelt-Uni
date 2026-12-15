@@ -346,3 +346,15 @@ Das Backend ermittelt die fest gebundene Nutzer-ID selbst und vergleicht Adresse
 **Beiträge und Präsentation.** Quelle ist Arturs heutiger Auftrag. Codex prüfte Git, Implementierung und Tests und aktualisierte die Übergabe. Für Marius ist zum Tagesabschluss kein neuer Beitrag belegt. Für die Ausarbeitung lassen sich die automatisierte Prüfung der Zugriffsrechte, die Versionssicherung und die persönliche Abnahme als getrennte Schritte erläutern.
 
 **Wiedereinstieg.** Die persönliche Abnahme von Auftrag 006 durch Artur und Marius steht ausdrücklich aus. Zuerst mit den drei Demo-Konten Anlage, Bearbeitung, Archivierung, Reaktivierung und Beraterwechsel einschließlich Kundenzähler prüfen. Ergebnisse pro Person festhalten. Auch 006.1 und Marius’ Abnahme von 005 sind offen. Danach die Leserechte für frühere Gespräche klären.
+
+## 15.12.2026 – Nachtrag zum Tagesabschluss vom 14.12. · Abnahme von 006 und 006.1
+
+**Ausgangslage und Auftrag.** Der [Commit 50fe95a](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/50fe95a) enthält beide Funktionen. Artur beauftragte die Dokumentation der persönlichen Abnahme, eine erneute Prüfung der Demo-Trennung und die Veröffentlichung. Nach anfänglichen DNS- und Docker-Zugriffsfehlern bestätigten die freigegebenen Abfragen den gleichen Stand auf main und GitHub sowie eine laufende Demo. Der reguläre Betrieb war gestoppt.
+
+**Persönlicher Nachweis aus Arturs Nachricht vom 15.12.2026.** Artur hat 006 mit 10 von 10 manuellen Prüfungen zu Kundenverwaltung, Rollenberechtigungen und Beraterwechsel sowie 006.1 mit 5 von 5 Prüfungen der Demo-Schnelllogins abgenommen. Er bestätigte außerdem 35 bestandene Backend- und 8 Frontend-Tests. Für Marius liegt keine neue Abnahme vor.
+
+**Unabhängige Nachprüfung durch Codex.** 35/35 Backend-Tests in 16,72 Sekunden, 8/8 Frontend-Tests, Oxlint, Vite-Build und beide Compose-Konfigurationsprüfungen erfolgreich. Codex prüfte das reguläre Backend-Image ohne Netzwerk und ohne reguläres Datenvolume, um die gestoppte Instanz unverändert zu lassen. Das Modul `local_demo` fehlte. GET auf `/api/auth/demo` und POST auf `/api/auth/demo-login` ergaben jeweils HTTP 404. Die laufende Demo bot die drei vorgesehenen Konten an und antwortete ohne CSRF-Token mit HTTP 403. Beide Container verwenden getrennte Datenvolumes. Die Demo war an die lokale Adresse gebunden.
+
+**Technische Einordnung.** In `backend/Dockerfile` schließt das Standardziel `FROM base AS regular` das Demo-Modul aus. Die Konfigurationsprüfung in `backend/app.py` verhinderte beim Test den regulären Start mit `DEMO_MODE=true` und den Demo-Start mit simuliertem Azure-Merkmal. Kein neuer Browserlauf und keine echte Azure-Bereitstellung.
+
+**Ergebnis und Ausblick.** Codex ergänzte ausschließlich PROJEKTTAGEBUCH.md, ENTWICKLUNGSBERICHT.md, ROADMAP.md und CHANGELOG.md. Für die Präsentation zeigen die beiden HTTP-Ergebnisse den Unterschied zwischen einer fehlenden Route und einer verweigerten Anfrage. Marius’ persönliche Abnahme von 005, 006 und 006.1 nachtragen, sobald sie vorliegt. Vor der Beratungshistorie die Leserechte nach einem Beraterwechsel klären.

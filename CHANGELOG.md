@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 15.12.2026 – Persönliche Abnahme durch Artur
+
+- Artur hat die Kundenverwaltung (006, 10/10) und den Demo-Schnelllogin (006.1, 5/5) persönlich abgenommen. Marius’ Abnahme steht aus.
+- 35 Backend- und 8 Frontend-Tests erneut bestanden. Trennung beider Betriebsarten nachgeprüft. Nur Dokumentation ergänzt, Funktionsstand unverändert seit `50fe95a`.
+
 ## 14.12.2026 – Tagesabschluss
 
 - Stand von 006 und 006.1 gemeinsam für GitHub freigegeben. Keine weiteren Funktionsänderungen.
