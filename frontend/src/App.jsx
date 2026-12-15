@@ -3,6 +3,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import { api } from './api'
 import Customers from './Customers'
+import Meeting from './Meeting'
 
 function Password({ name = 'password', label = 'Passwort', current = false }) {
     const [show, setShow] = useState(false)
@@ -180,6 +181,8 @@ export default function App() {
     const [user, setUser] = useState(undefined)
     const [users, setUsers] = useState([])
     const [page, setPage] = useState('Dashboard')
+    const [meeting, setMeeting] = useState(null)
+    const [returnRow, setReturnRow] = useState(null)
     const [busy, setBusy] = useState(false)
     const [message, setMessage] = useState(null)
     useEffect(() => {
@@ -191,6 +194,8 @@ export default function App() {
         return () => { live = false }
     }, [])
     function signOut() {
+        setMeeting(null)
+        setReturnRow(null)
         setUser(null)
         setUsers([])
         setPage('Dashboard')
@@ -240,6 +245,7 @@ export default function App() {
         setUsers((await api('/api/users')).users)
     }
     function navigate(name) {
+        setReturnRow(null)
         setMessage(null)
         if (name === 'Benutzer') return run(async () => { await refresh(); setPage(name) })
         setPage(name)
@@ -255,13 +261,17 @@ export default function App() {
         const data = Object.fromEntries(new FormData(event.currentTarget))
         run(async () => setUser((await api('/api/auth/login', 'POST', data)).user))
     }}/>
+    if (meeting) return <Meeting {...meeting} signOut={signOut} close={row => {
+        setReturnRow(row)
+        setMeeting(null)
+    }}/>
     return <Workspace user={user} page={page} navigate={navigate} busy={busy}
         logout={() => run(async () => { await api('/api/auth/logout', 'POST'); signOut() })}>
         {demoAccounts.length > 0 && <p className="badge demoFlag">Demo-Modus · lokale Testdaten</p>}
         {notice}
         {busy && <p role="status">Anfrage läuft …</p>}
         {page === 'Dashboard' && <Dashboard user={user}/>}
-        {page === 'Kunden' && <Customers user={user} signOut={signOut}/>}
+        {page === 'Kunden' && <Customers user={user} signOut={signOut} initial={returnRow} openMeeting={setMeeting}/>}
         {page === 'Benutzer' && user.role === 'admin' &&
             <Users {...{user, users, run, refresh, busy, signOut}} clear={() => setMessage(null)}/>}
         {page === 'Mein Profil' && <form className="panel narrow" onSubmit={event => {

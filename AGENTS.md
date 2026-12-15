@@ -54,3 +54,9 @@ npm.cmd run build --prefix frontend -- --emptyOutDir=false
 Die Build-Option erhält vorhandene Dateien in `dist`. Bei Änderungen am Startablauf zusätzlich den Compose-Start und die Verbindung der Dienste prüfen, sobald die Konfiguration existiert.
 
 Nach jeder abgeschlossenen Aufgabe [Roadmap](ROADMAP.md) und [Änderungsprotokoll](CHANGELOG.md) aktualisieren. Geänderte Anforderungen in [PROJECT.md](PROJECT.md) und neue Startschritte in [README.md](README.md) nachführen. Zum Schluss Git-Status und Änderungen einschließlich neuer Dateien kontrollieren. Testergebnisse, offene Punkte und nicht ausgeführte Prüfungen nennen.
+
+## Erstgespräche ab Auftrag 007
+
+- Nur fiktive Angaben und keine Gesundheitsdaten eingeben. Keine Beraterbilder, Kontaktdaten oder Präsentationsdateien in das Repository übernehmen.
+- Bei neuen Feldern zuerst klären, wer sie sehen darf. Interne Informationen von der Präsentationsauswahl in `frontend/src/guideData.js` und der serverseitigen Freigabe in `backend/meetings.py` ausschließen. Rollenwechsel, Entwurf und Abschluss getrennt testen.
+- Rechenparameter mit Primärquelle, Zeitraum und Annahmen im [Entwicklungsbericht](ENTWICKLUNGSBERICHT.md) belegen. Browser- und Servermodell gemeinsam testen. Bestehende Abschlüsse einschließlich ihrer Modellwerte unverändert erhalten.

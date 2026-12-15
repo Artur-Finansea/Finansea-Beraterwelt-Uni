@@ -1,0 +1,54 @@
+.spread { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem }
+.meeting header { padding:1rem 4vw }
+.meetingGrid { display:grid; grid-template-columns:15rem minmax(0,1fr); max-width:1420px; margin:auto; padding:2rem 3vw; gap:2rem; align-items:start }
+.meeting aside { display:grid; gap:1rem }
+.meeting progress { width:100%; accent-color:var(--petrol); height:.65rem }
+.meeting aside button { display:block; width:100%; text-align:left; border:none; background:none; color:var(--ink); padding:.42rem .8rem; border-radius:.5rem }
+.meeting aside button:hover { background:#ddedee }
+.meeting aside button[aria-current] { background:var(--ink); color:white; font-weight:600 }
+.meeting aside p { margin:0 0 .4rem }
+.tip { padding:1rem; border-left:3px solid var(--petrol); background:#edf7f6; margin-bottom:2rem }
+.meeting h2,.showcase h2 { font-size:1.35rem; margin:1.75rem 0 .85rem }
+.fields,.financeGrid { display:grid; gap:1rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin:1rem 0 }
+.fields input[type=checkbox] { accent-color:var(--petrol); width:1rem; height:1rem }
+.meeting input:invalid { border-color:#c44548 }
+.financeGrid { align-items:start; gap:1.6rem }
+.chart { background:#edf6f6; border-radius:1rem; padding:clamp(1rem,2vw,2rem); color:#173850; font-variant-numeric:tabular-nums }
+.metric strong { display:block; color:#006a67; font-size:clamp(1.6rem,3vw,3rem); letter-spacing:-.04em }
+.bars { display:grid; gap:1rem; margin:1.6rem 0 }
+.track { background:#d2e4e6; border-radius:1rem; overflow:hidden; margin-top:.4rem }
+.track div { height:.8rem; border-radius:1rem; transition:width .25s }
+.journey { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin:2rem 0 }
+.journey div,.house section { padding:1.3rem; background:#e4f4f0; border-radius:.85rem; color:#10384d; font-weight:600 }
+.journey span { display:block; color:#007672; font-size:1.6em; margin-bottom:.45rem }
+.house { display:flex; flex-direction:column-reverse; gap:.35rem; align-items:center; margin:1rem auto }
+.house:after { content:''; width:76%; height:4rem; background:#60c4b5; clip-path:polygon(0 100%,50% 0,100% 100%) }
+.house section { width:100%; background:#12374e; color:white }
+.house section:nth-child(2) { width:90%; background:#006967 }
+.house section:nth-child(3) { width:80%; background:#c9eee8; color:var(--ink) }
+.house strong { font-weight:400; display:block }
+.house .fields { margin-bottom:0 }
+.recap section { margin:.6rem 0; border-left:3px solid #73cabe; padding:.45rem 1rem }
+.recap p { white-space:pre-wrap; margin:0 }
+.showcase { min-height:100svh; padding:clamp(1rem,4vw,4rem) 7vw; color:white; background:radial-gradient(ellipse at 100% 95%,#006968,transparent 58%),#0b2943; display:flex; flex-direction:column; justify-content:space-between; gap:3rem; overflow-wrap:anywhere; font-size:clamp(1rem,1.55vw,1.55rem) }
+.showcase .btn,.showcase small { color:white }
+.showcase.compact { padding:1rem 4vw; gap:1rem; min-height:100dvh }
+.showcase.compact h1 { font-size:clamp(2rem,4vw,3.8rem) }
+.showcase.compact > .spread:first-child { position:sticky; top:0; background:#0b2943; padding:.45rem; border-radius:.6rem }
+.showcase .btn:hover { color:#91ede0 }
+.showcase .chart small { color:var(--ink) }
+.showcase article { margin:auto; width:min(100%,65rem) }
+.showcase .eyebrow { color:#99e4da }
+.showcase h1 { font-size:clamp(2.4rem,5vw,4.7rem); max-width:22ch; line-height:1.04 }
+.showcase .lead { font-size:1.2em; max-width:54ch; margin:1.4rem 0 }
+.showcase .metric strong { font-size:clamp(2.5rem,5vw,5rem) }
+@media(max-width:1100px) { .financeGrid { grid-template-columns:1fr } }
+@media(max-width:800px) {
+    .meetingGrid { grid-template-columns:1fr; gap:1rem }
+    .meeting aside div { display:flex; gap:.3rem; overflow:auto }
+    .meeting aside button { width:auto; white-space:nowrap; background:white }
+    .meeting aside p { display:none }
+    .meeting aside { min-width:0; gap:.45rem }
+    .house section:nth-child(n) { width:100% }
+    .fields,.journey { grid-template-columns:1fr }
+}

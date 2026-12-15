@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from './api'
+import { MeetingList } from './Meeting'
 
 const groups = [
     ['Person', [
@@ -110,11 +111,11 @@ function Details({ row, edit, back, toggle, busy }) {
     </>
 }
 
-export default function Customers({ user, signOut }) {
+export default function Customers({ user, signOut, initial, openMeeting }) {
     const admin = user.role === 'admin'
     const [advisors, setAdvisors] = useState([])
     const [rows, setRows] = useState(null)
-    const [row, setRow] = useState(null)
+    const [row, setRow] = useState(initial || null)
     const [editing, setEditing] = useState(false)
     const [filters, setFilters] = useState({q:'', status:'active', advisor_id:''})
     const [busy, setBusy] = useState(false)
@@ -219,8 +220,9 @@ export default function Customers({ user, signOut }) {
         {busy && <p role="status">Bitte warten …</p>}
         {editing ? <CustomerForm row={row || {}} {...{admin, advisors, busy}} submit={save}
             cancel={() => {clear(); setEditing(false)}}/> :
-            row ? <Details {...{row, busy, toggle}} back={() => {clear(); setRows(null); setRow(null)}}
-                edit={() => {clear(); setEditing(true)}}/> : <>
+            row ? <><Details {...{row, busy, toggle}} back={() => {clear(); setRows(null); setRow(null)}}
+                edit={() => {clear(); setEditing(true)}}/>
+                <MeetingList key={row.id} customer={row} open={openMeeting} failed={failed}/></> : <>
                 <div className="d-flex justify-content-between gap-2 flex-wrap mb-4">
                     <h1>Kunden</h1>
                     <button className="btn btn-primary" disabled={busy || rows === null}

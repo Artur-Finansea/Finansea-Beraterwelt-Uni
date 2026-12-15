@@ -23,7 +23,7 @@ def test_upgrade_from_four_tables_preserves_existing_account():
     for _ in range(2):
         assert legacy.test_cli_runner().invoke(args=["init-db"]).exit_code == 0
     with legacy.app_context():
-        assert set(inspect(db.engine).get_table_names()) == old_tables | {"login_sessions", "login_failures", "advisor_changes"}
+        assert set(inspect(db.engine).get_table_names()) == old_tables | {"login_sessions", "login_failures", "advisor_changes", "first_meetings"}
     assert login(legacy.test_client(), password=password).status_code == 200
 
 

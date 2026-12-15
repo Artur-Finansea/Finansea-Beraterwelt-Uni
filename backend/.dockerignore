@@ -3,4 +3,5 @@
 !app.py
 !auth.py
 !customers.py
+!meetings.py
 !local_demo.py

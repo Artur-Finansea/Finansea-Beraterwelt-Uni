@@ -70,6 +70,8 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
         token = request.headers.get("X-CSRF-Token", "")
         if not token or not token.isascii() or not secrets.compare_digest(token, session.get("csrf", "")):
             return error("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.", 403)
+        if request.blueprint == "meetings":
+            request.max_content_length = 65536
         g.data = request.get_json(silent=True)
         if not isinstance(g.data, dict):
             return error("JSON-Objekt erwartet.")

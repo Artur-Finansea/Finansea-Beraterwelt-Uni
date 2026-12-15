@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 15.12.2026 – Auftrag 007 · Interaktives Erstgespräch
+
+- Zehn Abschnitte in drei Phasen aus der Kundenakte erreichbar. Entwürfe mit automatischer Speicherung, Änderungsprüfung, Pause, Abschluss und Abbruch ergänzt.
+- Haushalt, Vermögen, Einkommensausfall, Modellrente, Kaufkraft, Finanzhaus, Freigaben und Folgetermin integriert. Eigene Kundenansicht mit Vollbildfunktion und Fensteransicht.
+- Tabelle `first_meetings` additiv ergänzt. Zugriffe bei Beraterwechsel und Schreibschutz serverseitig geprüft.
+- 39 Backend- und 13 Frontend-Tests bestanden. Ablauf in der lokalen Demo durchgespielt. Natives Vollbild im eingebetteten Browser blockiert, Fensteransicht geprüft. Artur bestätigte im normalen Browser auch natives Vollbild.
+- [Persönliche Abnahme](ABNAHME-007.md) am 15.12.2026 durch Artur mit 15/15 bestandenen Prüfungen und ohne Verbesserungswünsche. Marius’ Abnahme bleibt offen. Alle 52 automatisierten Tests erneut bestanden.
+
 ## 15.12.2026 – Persönliche Abnahme durch Artur
 
 - Artur hat die Kundenverwaltung (006, 10/10) und den Demo-Schnelllogin (006.1, 5/5) persönlich abgenommen. Marius’ Abnahme steht aus.

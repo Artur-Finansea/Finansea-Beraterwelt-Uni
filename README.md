@@ -186,3 +186,23 @@ npm run lint --prefix frontend
 npm test --prefix frontend
 npm run build --prefix frontend -- --emptyOutDir=false
 ```
+
+## Erstgespräch starten und vorführen
+
+1. Für einen Test nur das eigenständige Demo-Projekt aus dem Projektstamm starten.
+
+   ```powershell
+   docker compose -p finansea-local-demo -f docker-compose.demo.yml up --build -d --wait
+   ```
+
+2. [Lokale Demo](http://localhost:8081) neu laden, als Artur anmelden und unter **Kunden → Akte öffnen → Erstgespräch starten** eine aktive fiktive Akte wählen. Bei leerem Bestand eine Testakte anlegen. Keine echten Personen oder Gesundheitsdaten erfassen.
+3. Über die Abschnitte springen oder mit „Weiter“ durch das Gespräch gehen. Auf „Gespeichert“ warten. „Pausieren“ führt zur Akte zurück. Dort setzt „Fortsetzen“ den Entwurf fort. „Gespräch abbrechen“ beendet ihn endgültig.
+4. Bei Bedarf die Rechenwerte direkt im Rechner freigeben. Im Abschnitt „Abschluss“ alle Freigaben kontrollieren. Die Auswahl gilt für die Präsentation und nach Abschluss auch für nachfolgende Berater. Ohne Häkchen werden keine individuellen Ergebnisse gezeigt.
+5. „Präsentieren“ öffnet die Kundenansicht. „Vollbild“ nutzt die Browserfunktion, bei Ablehnung eine kompakte Fensteransicht. Vor der Rückkehr zur internen Ansicht die Bildschirmfreigabe beenden. Am angemeldeten Gerät behält der Berater die Kontrolle.
+6. Unterlagen, Frist und Folgetermin festhalten. Sind beide Termine gesetzt, muss der Folgetermin mindestens auf den nächsten Kalendertag fallen. Das System sendet keine Einladung. „Gespräch abschließen“ bestätigen und den schreibgeschützten Eintrag in der Akte öffnen.
+
+Im regulären Betrieb nach einem Neubau mit Passwort anmelden. Beide Betriebsarten ergänzen beim Start die fehlende Tabelle über `init-db`. Das jeweilige Volume behalten. Bei Entwicklung ohne Docker den bestehenden Schritt `flask --app app init-db` erneut ausführen.
+
+Artur bestätigte am 15.12.2026 alle 15 Prüfungen einschließlich nativem Vollbild im normalen Browser. Marius’ Abnahme steht aus.
+
+[Persönliches Abnahmeprotokoll](ABNAHME-007.md) · [Rechenmodelle, Grenzen und Testbericht](ENTWICKLUNGSBERICHT.md)

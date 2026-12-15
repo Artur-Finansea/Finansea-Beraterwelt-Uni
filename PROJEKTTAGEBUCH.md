@@ -358,3 +358,44 @@ Das Backend ermittelt die fest gebundene Nutzer-ID selbst und vergleicht Adresse
 **Technische Einordnung.** In `backend/Dockerfile` schließt das Standardziel `FROM base AS regular` das Demo-Modul aus. Die Konfigurationsprüfung in `backend/app.py` verhinderte beim Test den regulären Start mit `DEMO_MODE=true` und den Demo-Start mit simuliertem Azure-Merkmal. Kein neuer Browserlauf und keine echte Azure-Bereitstellung.
 
 **Ergebnis und Ausblick.** Codex ergänzte ausschließlich PROJEKTTAGEBUCH.md, ENTWICKLUNGSBERICHT.md, ROADMAP.md und CHANGELOG.md. Für die Präsentation zeigen die beiden HTTP-Ergebnisse den Unterschied zwischen einer fehlenden Route und einer verweigerten Anfrage. Marius’ persönliche Abnahme von 005, 006 und 006.1 nachtragen, sobald sie vorliegt. Vor der Beratungshistorie die Leserechte nach einem Beraterwechsel klären.
+
+## 15.12.2026 – Auftrag 007 · Vom Foliensatz zum digitalen Erstgespräch
+
+**Ausgangssituation und Ziel.** Laut Auftrag und nachgereichtem Text sollte das bisherige Erstgespräch aus einer Präsentation in eine gemeinsame Arbeitsoberfläche überführt werden. Der Ausgangsstand `adba6cf` auf main stimmte nach Wiederholung der zunächst blockierten GitHub-Abfrage mit dem Remote-Stand überein. Das Modell Consultation und die Kundenrechte waren vorhanden. Strukturierte Gesprächseingaben, Rechner und eine geschützte Präsentationsauswahl fehlten.
+
+**Analyse und Prozess.** Codex wertete 29 Folien und die zugeordneten Notizen der bereitgestellten Datei „Finansea - Präsentation Erstgespräch.pptx“ aus. Die Hinweise für das Gespräch wurden von den sichtbaren Fragen getrennt. Aus den Folien 1–9 entstanden Einstieg, Alltag und Ziele, aus 10–21 Haushalt, Vermögen, Ausfallszenarien, Ruhestand und Kaufkraft, aus 22–29 Finanzhaus und Abschluss. Der [Entwicklungsbericht](ENTWICKLUNGSBERICHT.md) belegt Rechengrößen, Quellenzeiträume und Abweichungen zur Vorlage. Echte Kontaktdaten, Fotos und die Originaldatei wurden nicht übernommen.
+
+**Arbeitsergebnis und Entscheidungen.** Zehn frei wählbare Abschnitte verbinden die Akte mit Gesprächsführung, Speicherung, Pause und Abschluss. Die Erwartungen werden wörtlich wiederverwendet. Eine Immobilie ist ein Vermögenswert, die Restschuld gehört in die Bilanz und die Rate in den Haushalt. Die 79-Prozent-Ersatzquote und 2,5 Prozent Inflation sind veränderbare Szenarien. Das Rentenmodell verwendet geprüfte Werte für das zweite Halbjahr 2026. Nettoziel, Bruttorente und nominaler Zukunftsbedarf sind getrennt. Die vollständige Vertragsprüfung bleibt ein Folgeschritt.
+
+**Technik und Datenschutz.** Die relationale Erweiterung first_meetings bewahrt alte Beratungen. React aktualisiert Diagramme direkt. Flask prüft und berechnet die Ergebnisse beim Speichern selbst. Ein Versionsvergleich verhindert das stille Überschreiben paralleler Änderungen. Nach der Übergabe verliert der bisherige Berater den Aktenzugang. Der Nachfolger erhält nur freigegebene Abschlussfelder. Interne Notizen, fremde Entwürfe und abgebrochene Gespräche bleiben verborgen. Admins dürfen Entwürfe bearbeiten. Die Kundenansicht wird separat aus erlaubten Feldern aufgebaut. Die Freigabe gilt zugleich für spätere Nachfolger.
+
+Auszüge aus `backend/meetings.py` zur Begrenzung der Punkte und zur Auswahl freigegebener Daten in zwei verschiedenen Funktionen.
+
+```python
+points = min(n["gross"] * n["salaries"], MODEL["ceiling"]) / MODEL["average"]
+fields = (keys & SHARED) | (NUMBERS if "numbers" in keys else set())
+```
+
+**Dateien.** Neu sind `backend/meetings.py`, `backend/tests/test_meetings.py`, `frontend/src/Meeting.jsx`, `frontend/src/Guide.jsx`, `frontend/src/Finance.jsx`, `frontend/src/guideData.js`, `frontend/src/finance.js`, `frontend/src/meeting.css`, `frontend/tests/meeting.test.js` und `ABNAHME-007.md`. Geändert wurden `backend/app.py`, `backend/auth.py`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/tests/test_auth.py`, `backend/tests/test_database.py`, `frontend/src/App.jsx`, `frontend/src/Customers.jsx`, AGENTS.md, PROJECT.md, README.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und dieses Tagebuch.
+
+**Prüfungen und Probleme.** 39/39 Backend-Tests einschließlich zweimaliger Initialisierung mit alter Beratung bestanden. Der erste Frontend-Lauf bestand mit 12 Tests und meldete eine Vite-Portkollision. Nach Abschalten des zusätzlichen Test-WebSockets und einem weiteren Diagrammtest bestanden 13/13. Warnungen zu React-Exports, Hooks und Ref-Zugriff wurden durch Trennung der Module und Zustände beseitigt. Lint, Build und beide Compose-Konfigurationen erfolgreich. Die Demo wurde gebaut und auf Port 8081 gestartet.
+
+Im Browser war nach dem Neubau zuerst ein Neuladen nötig. Mit dem Demo-Konto Artur und Lina Beispiel wurden alle zehn Abschnitte geöffnet. Kontrollwerte waren 1.000 € Überschuss, 630 € Einkommenslücke, 1.768,12 € Bruttorente, 731,88 € Mindestlücke und 5.933,01 € künftiger Monatsbedarf. Nach Pause und Fortsetzung blieben Daten erhalten. Finanzhaus, Termine und Freigabe wurden geprüft. Die interne Testnotiz und eine nicht freigegebene Vereinbarung erschienen nicht in der Präsentation. Nach Bestätigung blieb der Abschluss schreibgeschützt. Das Testgespräch bleibt im Demo-Volume. Der eingebettete Browser blockierte natives Vollbild. Die ergänzte Fensteransicht funktionierte nach erneutem Build. Kein neuer regulärer Containerstart und kein Azure-Test.
+
+**Beiträge und KI-Einsatz.** Artur stellte die fachliche Vorlage und die Anforderungen einschließlich der vorläufigen Übergaberegel im Auftragsverlauf bereit. Codex analysierte den Foliensatz, prüfte Originalquellen, implementierte und testete die Anwendung und erstellte Dokumentation sowie Abnahmebogen. Das Demo-Konto Artur wurde im Browser von Codex bedient. Eine persönliche Abnahme von 007 durch Artur oder Marius liegt nicht vor. Ein eigener Umsetzungsbeitrag von Marius zu 007 ist bislang nicht belegt.
+
+**Wissenschaftliche Relevanz und nächste Schritte.** Für die Ausarbeitung lässt sich an der einmaligen Erfassung der Erwartungen die Wiederverwendung von Gesprächsdaten zeigen. Der Vergleich der beiden Ansichten veranschaulicht die Trennung von Präsentation und serverseitiger Berechtigung. Mit dem [Abnahmebogen](ABNAHME-007.md) beide persönlichen Prüfungen und natives Vollbild nachholen. Später einen synchronisierten zweiten Bildschirm, Folgeberatung, Historie und Aufgaben planen. Keine Commit- oder Push-Freigabe für 007.
+
+## 15.12.2026 – Nachtrag zu 007 · Persönliche Abnahme durch Artur und Freigabe
+
+**Auftrag und Ausgangslage.** Die Umsetzung von 007 lag auf Basis von `adba6cf` im Arbeitsverzeichnis. Artur bestätigte die persönliche Abnahme und erteilte die Freigabe für Commit und Push unter der Bedingung eines unveränderten Remote-Stands und erfolgreicher Tests. Die erste GitHub-Abfrage scheiterte an der DNS-Auflösung. Die Wiederholung mit Netzwerkzugriff bestätigte denselben Stand auf main.
+
+**Nachweis.** Laut Arturs Abnahmemeldung vom 15.12.2026 bestanden alle 15 manuellen Prüfungen. Je fünf betrafen Gesprächsführung, Inhalte und Berechnungen sowie Präsentation und Abschluss. Artur prüfte insbesondere die Kundenansicht ohne interne Notizen, das native Vollbild in seinem normalen Browser und den erneuten Aufruf abgeschlossener Gespräche. Er nannte keine Verbesserungswünsche. Marius’ persönliche Abnahme bleibt offen.
+
+**Dokumentationsentscheidung.** Der ursprüngliche Testplan und die gemeldeten Einzelprüfungen sind unterschiedlich gegliedert. Das [Abnahmeprotokoll](ABNAHME-007.md) führt die tatsächlich bestätigten Punkte separat von ergänzenden Testfällen. Die frühere Vollbildbeschränkung betraf den eingebetteten Browser. Der bestehende Aufruf `await document.documentElement.requestFullscreen()` in `frontend/src/Meeting.jsx` musste für die Abnahme nicht geändert werden.
+
+**Erneute Prüfungen.** 39/39 Backend-Tests mit isolierten Datenbanken in 17,99 Sekunden und 13/13 Frontend-Tests bestanden. Oxlint, Vite-Build mit Erhalt bestehender Ausgaben und die Konfigurationsprüfung beider Compose-Dateien erfolgreich. Kein erneuter Browserlauf durch Codex, kein neuer Containerstart und kein Azure-Test in diesem Nachtrag.
+
+**Beiträge und Dateien.** Artur führte die persönliche Prüfung durch. Codex wiederholte die automatisierten Tests, prüfte die Git-Ausgangslage und aktualisierte ABNAHME-007.md, PROJECT.md, README.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und PROJEKTTAGEBUCH.md. Keine funktionalen Änderungen. Die Implementierungsdateien stehen im vorherigen Eintrag.
+
+**Ausarbeitung und nächste Schritte.** Die beiden Browserumgebungen zeigen, weshalb automatisierte Prüfungen und die persönliche Abnahme im Zielbrowser getrennt dokumentiert werden. Marius’ Prüfergebnisse für 005, 006, 006.1 und 007 nach seiner Rückmeldung ergänzen. Anschließend Folgeberatung und Historie einschließlich Zugriffsregeln planen.

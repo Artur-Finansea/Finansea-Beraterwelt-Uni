@@ -1,5 +1,74 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+## 15.12.2026 – Auftrag 007 · Interaktives digitales Erstgespräch
+
+**Persönliche Abnahme am 15.12.2026.** Artur hat Auftrag 007 auf Basis von `adba6cf` mit 15/15 bestandenen Prüfungen abgenommen. Er bestätigte jeweils fünf Prüfungen zur Gesprächsführung, zu Inhalten und Berechnungen sowie zu Präsentation und Abschluss. Dazu gehörten natives Vollbild im normalen Browser und das erneute Öffnen schreibgeschützter Abschlüsse. Er nannte keine Verbesserungswünsche. **Marius’ persönliche Abnahme steht weiterhin aus.**
+
+Für die Veröffentlichung wurden 39 Backend- und 13 Frontend-Tests erfolgreich wiederholt. Lint, Build und beide Compose-Konfigurationsprüfungen waren erfolgreich. In diesem Abnahmeschritt wurden nur Dokumente geändert und keine weiteren Browser- oder Azure-Tests durchgeführt.
+
+[Abnahmeprotokoll für Artur und Marius](ABNAHME-007.md) und [Startanleitung](README.md). Die früheren Abnahmen sind weiter unten chronologisch dokumentiert.
+
+### Vom Vortrag zum Gespräch
+
+Als Primärmaterial diente die bereitgestellte Datei „Finansea - Präsentation Erstgespräch.pptx“. Codex las bei allen 29 Folien die Textinhalte und die jeweils verknüpften Sprechernotizen über die XML-Beziehungen im PPTX-Archiv. Reine Abschnittstrenner enthalten teils nur die Seitennummer als Notiz. Die Vorlage, Fotos, private Kontaktdaten und der persönliche Lebenslauf wurden nicht in die Anwendung kopiert.
+
+| Folien | Fachliche Ableitung | Umsetzung |
+| --- | --- | --- |
+| 1–6 | Ankommen, Zeitrahmen, Rollen und Arbeitsweise klären | Persönliche Vorstellung durch den anwesenden Berater. Einstieg mit drei Phasen, Marktvergleich und Gesprächshinweis zur Vergütung. |
+| 7–9 | Alltag, Veränderungen, Erfahrungen, Sicherheit, Erwartungen und Ziele | Getrennte Freitexte. Das wörtliche Erwartungsfeld wird im Abschluss wiederverwendet. |
+| 10–13 | Zahlungsströme und Vermögen auseinanderhalten | Haushalt und Bilanz getrennt. Ein selbst genutztes Haus zählt zum Vermögen, der Kredit zur Restschuld, die Rate zu den Ausgaben. Die Einordnung auf Folie 12 wurde dafür korrigiert. Einkommen schützen, frühzeitig sparen und Verpflichtungen prüfen. |
+| 14–15 | Folgen unterschiedlicher Einkommensausfälle | Krankheit als Quotenszenario, dauerhafter Ausfall als Schutzwunsch. Angehörige und Todesfall als Gesprächsimpuls. Keine Gesundheitsfragen. |
+| 16–21 | Ruhestandswunsch, Punkte, Inflation und Renteninformation | Bedarfs- und Rentenvergleich in heutiger Kaufkraft. Gesonderte Darstellung der nominalen Kosten und der Kaufkraft eines festen Budgets. |
+| 22–26 | Ziele aufgreifen, vorhandene Absicherung einordnen, gemeinsam entscheiden | Finanzhaus mit acht Themen auf drei Ebenen und vier Statuswerten. Übernahme in die Zusammenfassung. Keine vollständige DIN-Analyse. |
+| 27–29 | Unterlagen, Frist, Folgetermin und Nachbereitung | Checkliste, Entscheidung, Vereinbarungen und interne Notiz. Vollständige Aufnahme, Vertragsprüfung und Ergebnisgespräch bleiben spätere Prozessschritte. |
+
+Die Vorlage verteilte Fragen, Hinweise und Rechenbeispiele auf einzelne Seiten. Die Webanwendung verwendet dieselben Antworten in mehreren Ansichten. Ein geändertes Gehalt aktualisiert Haushalt und Einkommensausfall. Der Rentenwunsch steuert Kaufkraft und Lücke. Die wiederholte Übertragung von Werten entfällt. Ob dadurch tatsächlich Zeit gespart wird, wurde nicht gemessen.
+
+### Rechenmodelle und Primärquellen
+
+Quellenprüfung am 15.12.2026. Das gespeicherte Vergleichsmodell verwendet den gemeinsamen Bezugszeitraum **Juli bis Dezember 2026**. Es ermittelt keine gesetzlichen Ansprüche. Für andere Zeiträume muss die fachliche Grundlage erneut geprüft werden. Der Modellstand bleibt bei abgeschlossenen Gesprächen gespeichert.
+
+| Parameter | Gültigkeit und Quelle | Verwendung |
+| --- | --- | --- |
+| Vorläufiges Durchschnittsentgelt 51.944 € und jährliche Beitragsbemessungsgrenze 101.400 € | Kalenderjahr 2026, allgemeine Rentenversicherung. [Bundesregierung, Rechengrößen 2026](https://www.bundesregierung.de/breg-de/aktuelles/beitragsgemessungsgrenzen-2386514) | Jahresbrutto vor der Punktberechnung begrenzen. Keine pauschale Rundung auf 1,95 Punkte. |
+| 42,52 € je Entgeltpunkt und Monat | 01.07.2026 bis 30.06.2027 laut [DRV, Rentenwerttabelle](https://rvrecht.deutsche-rentenversicherung.de/SharedDocs/rvRecht/07_AktuelleWerte/A-C/awert_aktrtwt.html) | Modell der regulären Altersrente mit Zugangs- und Rentenartfaktor jeweils 1. [DRV, Rentenberechnung](https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Allgemeine-Informationen/Wie-wird-meine-Rente-berechnet/wie-wird-meine-rente-berechnet_node) |
+| Ersatzquote 79 % und Inflation 2,5 % | Frei änderbare Beispiele aus den Notizen zu Folien 15 und 18–19, ohne gesetzliche Gültigkeit | Die Quote ist keine Krankengeldformel. [§ 47 SGB V](https://www.gesetze-im-internet.de/sgb_5/__47.html) knüpft die Leistung unter anderem an Regelentgelt und Nettoobergrenze. Persönliche Anspruchsvoraussetzungen, Beitragsabzüge und Sonderfälle werden nicht berechnet. |
+
+**Formeln.** Geldbeträge in Euro. Die Darstellung rundet auf Cent, Zwischenergebnisse bleiben ungerundet. Fehlende Beträge zählen im Modell als null. Vor einer Freigabe prüfen, ob alle relevanten Eingaben vorliegen. Die Eingabegrenzen sind technische Modellgrenzen.
+
+- Durchschnittliches Monatsnetto = Netto je Zahlung × Zahl gleich hoher Gehälter / 12. Überschuss = Durchschnittsnetto + weitere monatliche Nettoeinnahmen − monatliche Ausgaben. Ein Defizit bleibt negativ. Nettovermögen = aktueller Vermögenswert − Restschulden.
+- Beispielersatz = Durchschnittsnetto × Quote / 100. Einkommenslücke = Durchschnittsnetto − Ersatz. Fehlbetrag für Ausgaben = positiver Teil von Kosten − Ersatz − sonstigem Netto. Dauerhafter Schutzbedarf im Szenario = positiver Teil von gewünschtem Nettoschutz − bereits vorhandenem Nettoschutz. Kein pauschales Schutzziel.
+- Jahrespunkte = min(Brutto je Zahlung × Gehälter, 101400) / 51944. Monatsbruttorente = Jahrespunkte × gesamte Beitragsjahre × 42,52. Gleichbleibende relative Verdienstposition, keine individuellen Versicherungsverläufe. Mindestlücke im Modell = max(0, heutiger Nettowunsch − Modellbruttorente − sonstige Netto-Alterseinkünfte heute). Die Bruttorente ist vor Abzügen. Die tatsächliche Nettolücke kann größer sein.
+- Preisfaktor = (1 + Inflation / 100) hoch Jahre bis zur Rente. Nominaler Monatsbedarf = heutiger Wunsch × Faktor. Ein heutiger 100-Euro-Korb kostet später 100 × Faktor. Mit 100 Euro erhält man noch 100 / Faktor Prozent des Korbs. Die künftige nominale Rente wird nicht prognostiziert.
+
+### Datenfluss und Rechte
+
+`MeetingList` startet und öffnet Einträge in der Kundenakte. `Meeting` verwaltet Entwurf, sichtbaren Speicherstatus und Navigation. `Guide` trennt Gesprächshinweise, Finanzhaus und Abschluss. `Finance` nutzt Eingabegruppen, Kennzahlen und Balken. `finance.js` rechnet unmittelbar im Browser. Flask validiert und berechnet beim Speichern neu. Die Schnittstelle nimmt keine vom Client bestimmten Ergebniswerte oder Autor-IDs entgegen.
+
+Die neue Tabelle `first_meetings` verweist über ihren Primärschlüssel auf genau eine Zeile in `consultations`. Das Basismodell behält Kunde, Autor, Gesprächstag, Status und Erstellungszeit. JSON-Spalten bündeln geprüfte Antworten und die Ergebnisversion mit Parametern. Änderungszeit und Revision stehen separat. `init-db` legt fehlende Tabellen an. Bestehende Beratungen ohne Erweiterung werden weder konvertiert noch als neue Erstgespräche angezeigt.
+
+| Pfad unter /api/customers/{id}/meetings | Funktion |
+| --- | --- |
+| GET und POST auf der Sammlung | Berechtigte Einträge auflisten bzw. Entwurf mit dem angemeldeten Autor anlegen |
+| GET auf /{gespräch} | Gesamtansicht oder serverseitig reduzierte Freigabe |
+| PATCH auf /{gespräch} | Entwurf mit Datum, Antworten, Status und passender Revision speichern. Bei veralteter Revision oder endgültigem Status HTTP 409. |
+
+Sitzung, aktives Konto und CSRF gelten unverändert. SQLite serialisiert Schreibzugriffe vor der Rollenprüfung. Die Anwendung wartet nach der letzten Eingabe 600 ms. Änderungen während einer Anfrage werden anschließend erneut gespeichert. Erst nach Bestätigung ist der Stand gespeichert. Keine Offline-Warteschlange. Gegenläufige Änderungen benötigen eine erneute Öffnung. Abbruch und Abschluss sind endgültig. Datum und Uhrzeit des Folgetermins sind lokale Kalenderwerte ohne Zeitzonenumrechnung oder Kalendereinladung.
+
+Berater benötigen die aktuelle Aktenzuordnung. Eigene Entwürfe können sie fortsetzen. Nach Übergabe verliert der Vorgänger den Kundenzugriff. Nachfolger sehen nur Abschlüsse mit Freigabe, deren Autor, Datum und ausgewählte Inhalte. Interne Notizen, Alltag, Vorbehalte, fremde Entwürfe und abgebrochene Gespräche werden nicht weitergegeben. Admins dürfen alle Inhalte lesen und Entwürfe bearbeiten. Die ursprüngliche Autor-ID bleibt bestehen. Archivierte Akten erlauben nur Lesen.
+
+Die Präsentation erhält ein neu aufgebautes Objekt aus einer Positivliste. Die Auswahl der Rechenwerte gilt als Gruppe. Die Auswahl wirkt zugleich als spätere Freigabe an Nachfolger. Die Kundenansicht ersetzt die Verwaltungsoberfläche innerhalb derselben angemeldeten Sitzung. Sie ist kein eigener Sicherheitsbereich für unbeaufsichtigte Geräte. Die synchronisierte Ausgabe auf einen zweiten Bildschirm bleibt offen.
+
+### Testnachweis und Grenzen
+
+- 39 Backend-Tests mit isolierten Datenbanken bestanden, darunter Migration mit Altbestand, Wiederholung, Objektzugriff, Übergabe, Revision, Abschluss, Abbruch, Datenvalidierung und Formeln. 13 Frontend-Tests bestanden. Lint, Build und beide Compose-Konfigurationen erfolgreich.
+- Nach dem Neubau der isolierten Demo auf Port 8081 musste der Browser zunächst neu laden. Mit dem Demo-Konto Artur in der Akte Lina Beispiel alle zehn Abschnitte besucht. Ziel, Erwartung und interne Testnotiz gespeichert. Bei 3.000 € netto und 2.000 € Ausgaben blieben auch nach Pause und Fortsetzung 1.000 €. Beispielverlust 630 €. Bei 4.000 € brutto, zwölf Zahlungen und 45 Jahren ergaben sich 1.768,12 € brutto und bei 2.500 € Wunsch 731,88 € Mindestlücke. Nach 35 Jahren mit 2,5 % ergaben sich nominal 5.933,01 €. Die Vorlage rundet gröber.
+- Finanzhaus, Entscheidung, Vereinbarung, Unterlagen und Termine erfasst. In der Präsentation erschienen nur ausgewählte Ergebnisse. Die interne Testnotiz und die nicht freigegebene Vereinbarung blieben verborgen. Abschluss bestätigt und schreibgeschützt wieder geöffnet. Das fiktive Gespräch bleibt in der Demo erhalten.
+- Der eingebettete Browser blockierte natives Vollbild. Nach einem weiteren Build wurde die kompakte Fensteransicht mit dem gespeicherten Gespräch erfolgreich getestet. Artur bestätigte anschließend natives Vollbild in seinem normalen Browser. Marius’ Abnahme und der Azure-Test bleiben offen. Kein neuer regulärer Docker-Start. Beraterwechsel und Abbruch wurden automatisiert im Backend geprüft.
+- Oxlint meldete anfangs vermischte Komponentenexporte, Hook-Abhängigkeiten und einen Ref-Zugriff beim Rendern. Funktionen und Daten wurden ausgelagert, Ereignisse und Sperrzustand getrennt. Ein paralleler Vite-Testserver meldete eine Portkollision. Der zusätzliche Testserver läuft nun ohne WebSocket. Der abschließende Lauf war frei von diesen Meldungen.
+
+Den Geschäftsprozess, die Beiträge und die nächsten Schritte dokumentiert das [Projekttagebuch](PROJEKTTAGEBUCH.md).
+
 ## 15.12.2026 – Übergabe nach Arturs Abnahme
 
 Artur bestätigte für den [Funktionsstand 50fe95a](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/commit/50fe95a) alle 10 manuellen Prüfungen der Kundenverwaltung einschließlich Rollenrechten und Beraterwechsel sowie alle 5 Prüfungen des Demo-Schnelllogins. **Marius’ persönliche Abnahme von 005, 006 und 006.1 bleibt offen.**

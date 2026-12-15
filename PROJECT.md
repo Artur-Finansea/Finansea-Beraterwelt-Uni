@@ -41,9 +41,19 @@ Ein eigener Projektname trennt Container und Netzwerke. Ein eigenes Datenvolume,
 
 Eine Kundenakte gehört genau einem zuständigen Nutzer. Neue Zuordnungen erfordern einen aktiven Berater. Admins sehen und bearbeiten alle Kunden, auch archivierte, und müssen bei Anlage den Berater wählen. Berater dürfen nur eigene Kunden lesen, anlegen, bearbeiten, archivieren und reaktivieren. Der Server übernimmt ihre ID aus der Sitzung. Die Kundennummer ist unabhängig vom Betreuer.
 
-Beim Wechsel ändert sich `customers.advisor_id`. Eine Zeile in `advisor_changes` verbindet die Kunden-ID mit bisherigem und neuem Berater, dem ausführenden Admin und dem Zeitpunkt. Frühere Beratungen behalten ihre eigene Berater-ID. Aufgaben bleiben ihren bisherigen Nutzern zugewiesen. Die späteren Leserechte an Gesprächsnotizen und Aufgaben sind gesondert zu klären.
+Beim Wechsel ändert sich `customers.advisor_id`. Eine Zeile in `advisor_changes` verbindet die Kunden-ID mit bisherigem und neuem Berater, dem ausführenden Admin und dem Zeitpunkt. Frühere Beratungen behalten ihre eigene Berater-ID. Aufgaben bleiben ihren bisherigen Nutzern zugewiesen. Für Erstgespräche gelten die folgenden Regeln. Rechte an künftigen Aufgaben und Folgeberatungen sind gesondert zu klären.
 
 Vor- und Nachname sind Pflicht. Anrede, Geburtsdatum, E-Mail, Festnetz, Mobilfunk und die Anschrift mit Straße, Hausnummer, fünfstelliger PLZ und Wohnort sind optional. Die PLZ ist Text, damit führende Nullen erhalten bleiben. Das Dashboard zählt nur aktive Akten des jeweils erlaubten Bestands.
+
+## Interaktives Erstgespräch ab Auftrag 007
+
+Das Erstgespräch verbindet Präsentation, strukturierte Gesprächsführung, persönliche Szenarien und Dokumentation. Es beginnt in der aktiven Kundenakte. Die drei Phasen Kennenlernen, Situation verstehen und Nächste Schritte sind frei navigierbar. Kundenziele und Erwartungen werden einmal erfasst und am Ende wieder aufgegriffen. Die vollständige Bestandsaufnahme und konkrete Vertragsprüfung folgen erst nach der Entscheidung über eine Zusammenarbeit.
+
+Die Finanzhaus-Bewertungen dienen zur Orientierung. Es gibt keine automatische Produktauswahl oder vollständige DIN-Bedarfsanalyse. Die [Modellannahmen und Quellen](ENTWICKLUNGSBERICHT.md) gelten für die dokumentierten Vergleichsrechnungen. Nur fiktive Angaben, keine Gesundheitsdaten.
+
+Ein Entwurf gehört seinem ursprünglichen Autor und der Kundenakte. Nur bei aktueller Zuständigkeit darf ein Berater seinen Entwurf fortsetzen. Nach einer Übergabe erhält der neue Berater ausschließlich ausdrücklich freigegebene Inhalte abgeschlossener Gespräche sowie deren Zuordnungsdaten. Frühere interne Notizen, abgebrochene Gespräche und fremde Entwürfe bleiben ihm verborgen. Der bisherige Berater verliert den normalen Zugriff. Admins können alle Gespräche lesen und Entwürfe bearbeiten. Abgeschlossene und abgebrochene Gespräche sind für alle schreibgeschützt.
+
+Die Präsentation läuft innerhalb der angemeldeten Sitzung. Eine explizite Feldauswahl begrenzt die gezeigten Daten. Ein eigener synchronisierter Bildschirm bleibt eine Erweiterung.
 
 ## Technischer Rahmen
 
@@ -54,6 +64,6 @@ Vor- und Nachname sind Pflicht. Anrede, Geburtsdatum, E-Mail, Festnetz, Mobilfun
 
 ## Abnahme
 
-Artur hat Auftrag 005 persönlich mit sieben bestandenen Prüfungen abgenommen. Marius’ persönliche Abnahme steht aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
+Artur hat 005, 006, 006.1 und [007 mit 15 von 15 Prüfungen](ABNAHME-007.md) persönlich abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).

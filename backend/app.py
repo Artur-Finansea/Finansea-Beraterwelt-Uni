@@ -13,9 +13,11 @@ from sqlalchemy.engine import Engine
 if __package__:
     from .auth import register_auth
     from .customers import migrate_customers, register_customers
+    from .meetings import register_meetings
 else:
     from auth import register_auth
     from customers import migrate_customers, register_customers
+    from meetings import register_meetings
 
 
 db = SQLAlchemy()
@@ -180,6 +182,18 @@ class Consultation(db.Model):
     )
 
 
+class FirstMeeting(db.Model):
+    """Optionale 1:1-Erweiterung. Bestehende Beratungen bleiben unverändert."""
+    __tablename__ = "first_meetings"
+    consultation_id = db.Column(db.ForeignKey("consultations.id"), primary_key=True)
+    answers = db.Column(db.JSON, nullable=False)
+    results = db.Column(db.JSON, nullable=False)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    updated_at = db.Column(db.DateTime, nullable=False, default=db.func.now())
+    consultation = db.relationship(Consultation)
+    __mapper_args__ = {"version_id_col": revision}
+
+
 class Task(db.Model):
     __tablename__ = "tasks"
 
@@ -303,6 +317,7 @@ def create_app(test_config=None):
     if app.config["DEMO_MODE"]:
         prepare_demo = register_demo(app, db, User, start_session)
     register_customers(app, db, User, Customer, AdvisorChange, required)
+    register_meetings(app, db, Customer, Consultation, FirstMeeting, required)
 
     @app.route("/")
     def home():
