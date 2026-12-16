@@ -440,3 +440,17 @@ answers = released_answers(first) if first else {}
 **Dateien und KI-Einsatz.** Codex dokumentierte die Abnahme und bereitete die Veröffentlichung vor. In diesem Schritt wurden ABNAHME-008.md, README.md, PROJECT.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und PROJEKTTAGEBUCH.md aktualisiert. Der Funktionsstand aus dem vorherigen Eintrag blieb unverändert.
 
 **Ausarbeitung und offene Aufgaben.** Der Unterschied zwischen automatisiertem Konflikttest und persönlicher Abnahme eignet sich für den Abschnitt zur Qualitätssicherung. Marius’ Ergebnisse nach seiner Rückmeldung ergänzen. Für 008.1 Vertragsfelder und Rechte abstimmen. 008.2 und 008.3 bleiben eigene Aufträge.
+
+## 16.12.2026 – Nach 008 die parallele Entwicklung vorbereiten
+
+**Ausgangslage und Ziel.** Laut Arturs Organisationsauftrag hat Marius die Übergabe und die Einstiegsprompts erhalten. Artur legte die Arbeitsteilung fest. Der saubere lokale Stand entsprach dem einzigen veröffentlichten Branch `main` bei `d10cb4d65ee58015210a93f3441bd06f31289075`. Ziel ist die gleichzeitige Arbeit an 008.1 und 009 bei stabilem Hauptbranch.
+
+**Ergebnis und Entscheidungen.** Artur übernimmt 008.1 bis 008.3, Marius 009 und 010. Design, Sicherheit, Gesamttests und Azure bleiben gemeinsam. Eigene Feature-Branches, gegenseitig geprüfte Pull Requests und getrennte Berichte machen Beiträge nachvollziehbar. Artur genehmigte die direkte Veröffentlichung der Organisationsänderungen als Ausnahme. Für Marius liegt in diesem Schritt kein eigener Arbeitsnachweis vor.
+
+**Technisches Beispiel und Probleme.** In `backend/app.py` steht `__tablename__ = "tasks"` bereits fest. 009 kann das Modell nutzen. Eine bestehende Zuweisung löst die Frage der Sichtbarkeit nach Beraterwechsel nicht. Vor 010 müssen Aufgabenliste und Kennzahl dieselben Rechte berücksichtigen. Der erneute Zugriff auf GitHub scheiterte in der eingeschränkten Umgebung an der Namensauflösung. Mit Netzwerkzugriff bestätigte `git ls-remote --heads origin` den unveränderten Stand.
+
+**Dateien und KI.** Codex prüfte Git, Code und Tests, erstellte [Zusammenarbeit](ZUSAMMENARBEIT.md), [Berichtsvorlage](berichte/VORLAGE.md) und [Organisationsbericht](berichte/Organisation/Artur.md) und ergänzte AGENTS.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md sowie PROJEKTTAGEBUCH.md. Keine Anwendungs- oder Datenbankänderungen.
+
+**Aktuelle Prüfungen.** 43/43 Backend-Tests in 22,00 Sekunden und 18/18 Frontend-Tests bestanden. Lint und Build erfolgreich. Keine neue persönliche Abnahme, kein Docker-, Browser- oder Azure-Test.
+
+**Ausarbeitung und nächste Schritte.** Am Beispiel einer Aufgabe nach Beraterwechsel lässt sich erklären, warum getrennt entwickelte Module dieselben Zugriffsregeln benötigen. Vertragsfelder, Aufgabenrechte und Migrationsreihenfolge abstimmen. Marius’ Abnahmen für 005, 006, 006.1, 007 und 008 bleiben offen.

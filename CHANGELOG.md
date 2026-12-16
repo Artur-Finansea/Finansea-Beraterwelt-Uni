@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 16.12.2026 – Parallele Zusammenarbeit
+
+- [Zuständigkeiten und Ablauf](ZUSAMMENARBEIT.md) für 008.1 bis 010 vereinbart. Schnittstellenvorschläge und gemeinsame Prüfstellen dokumentiert.
+- Ab jetzt erhält jede beteiligte Person je Auftrag einen [eigenen Bericht](berichte/VORLAGE.md). [Organisationsbericht für Artur](berichte/Organisation/Artur.md). Keine Änderung der Anwendung oder Datenbank.
+
 ## 16.12.2026 – Persönliche Abnahme von 008 durch Artur
 
 - [Kundenberatung 6/6, Beratungshistorie 5/5, Sicherheit und Integration 5/5](ABNAHME-008.md). Keine Verbesserungswünsche. Insgesamt hat Artur 53 manuelle Prüfungen bestanden. Marius’ Abnahmen stehen aus.

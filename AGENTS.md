@@ -10,6 +10,13 @@ Diese Regeln gelten für das gesamte Uni-Repository von Artur und Marius.
 - Änderungen von Marius und sonstige lokale Arbeit erhalten. Keine Dateien ohne Zustimmung löschen. Das gilt auch für versehentliche Installationen. Keine Commits oder Pushes ohne ausdrückliche Freigabe.
 - Vor einem Commit nur die vorgesehenen Pfade vormerken. Den Git-Index mit `git diff --cached --name-status` und `git diff --cached` auf Geheimnisse, Datenbanken und lokale Entwicklungsdateien prüfen. Dateiliste und Commit-Nachricht zur Freigabe vorlegen. Ein Push benötigt eine eigene Zustimmung.
 
+## Parallele Zusammenarbeit ab 16.12.2026
+
+- [Zusammenarbeit](ZUSAMMENARBEIT.md) vor jedem Auftrag lesen. Artur verantwortet 008.1 Versicherungsspiegel, 008.2 Altersvorsorgevergleich und 008.3 PDF-Beratungsdokumentation. Marius verantwortet 009 Aufgabenverwaltung und 010 dynamisches Dashboard. Finales Design, Sicherheit, Gesamttests und Azure gemeinsam bearbeiten.
+- `main` stabil halten. Je Auftrag einen eigenen Feature-Branch vom aktuellen `origin/main` verwenden. Vorhandene lokale und veröffentlichte Branches prüfen und fremde Arbeit erhalten. Zusammenführung nach `main` ausschließlich per Pull Request mit gegenseitiger Prüfung. Keine Force-Pushes.
+- Änderungen an gemeinsamen Schnittstellen, Migrationen, Routen, Navigation und Kennzahlen vorab mit der anderen Person abstimmen. Bei fachlichen Konflikten anhalten und beide Beteiligten zur Entscheidung einbeziehen.
+- Je Auftrag und Entwickler einen eigenen Bericht unter `berichte/<Auftrag>/<Vorname>.md` nach [Vorlage](berichte/VORLAGE.md) führen. Den Sammelbericht bis 008 als Archiv erhalten. Gemeinsame Änderungen an Roadmap, Changelog und Tagebuch vor dem Merge abgleichen. Die Tagebuchpflicht gilt zusätzlich.
+
 ## Entwickeln
 
 - Verständliche, kleine Änderungen mit React, Bootstrap, HTML, Flask, SQLAlchemy und SQLite umsetzen. REST-Endpunkte unter `/api` liefern JSON. Abstraktionen nur bei erkennbarem Bedarf hinzufügen.

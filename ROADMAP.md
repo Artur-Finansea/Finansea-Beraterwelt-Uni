@@ -15,7 +15,17 @@ Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)]
 | Aufgaben | Modell mit Zuständigkeit und optionalem Kundenbezug | API und Oberfläche für Zuweisung, Fristen und Erledigung |
 | Betrieb | Docker Compose, Gunicorn, Nginx, Volume und Healthchecks sowie lokaler Entwicklungsstart | Azure und Subdomain |
 
-## Bestätigte Folgeaufträge · jeweils separat umzusetzen
+## Parallele Entwicklung ab 16.12.2026
+
+Artur beginnt mit 008.1, Marius parallel mit 009. Pro Auftrag einen Feature-Branch und je Person einen [Bericht](berichte/VORLAGE.md) führen. Gemeinsame Schnittstellen vorab abstimmen, fachliche Konflikte gemeinsam lösen und ausschließlich über geprüfte Pull Requests nach `main` integrieren. Keine Force-Pushes. Details und geplante API-Pfade stehen in der [Zusammenarbeit](ZUSAMMENARBEIT.md).
+
+| Verantwortung | Aufträge | Nächste Abstimmung |
+| --- | --- | --- |
+| Artur | 008.1 Versicherungsspiegel, 008.2 Altersvorsorgevergleich, 008.3 Beratungsdokumentation mit PDF | Vertragsfelder, Zuordnung zur Akte und Freigaben |
+| Marius | 009 Aufgabenverwaltung, danach 010 dynamisches Dashboard | Aufgabenrechte nach Übergabe, Status und Zählregeln |
+| Gemeinsam | Finales Design, Sicherheit, Gesamttests und Azure | Migrationen, Routen und Navigation vor Integration prüfen |
+
+## Bestätigte Beratungswerkzeuge · jeweils separat umzusetzen
 
 | Auftrag | Ziel | Anknüpfungspunkt |
 | --- | --- | --- |

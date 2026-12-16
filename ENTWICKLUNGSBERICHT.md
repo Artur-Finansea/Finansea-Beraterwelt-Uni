@@ -1,5 +1,7 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+Dieses Archiv enthält die Entwicklung bis einschließlich 008. Ab der [Umstellung auf parallele Entwicklung](berichte/Organisation/Artur.md) liegen neue Berichte je Auftrag und Person unter `berichte/<Auftrag>/<Vorname>.md`. Siehe [Zuständigkeiten](ZUSAMMENARBEIT.md) und [Vorlage](berichte/VORLAGE.md).
+
 ## 16.12.2026 – Abnahme und Übergabe von Auftrag 008
 
 Artur bestätigte am 16.12.2026 die [persönliche Abnahme](ABNAHME-008.md) mit 6/6 Prüfungen der Kundenberatung, 5/5 der Beratungshistorie und 5/5 zu Sicherheit und Integration. Er nannte keine Verbesserungswünsche. Mit 37 früheren Prüfungen und den 16 aktuellen ergeben sich 53 bestandene manuelle Prüfungen. Marius’ Abnahmen zu 005, 006, 006.1, 007 und 008 stehen aus.
