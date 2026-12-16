@@ -26,6 +26,7 @@ def test_upgrade_from_four_tables_preserves_existing_account():
         assert set(inspect(db.engine).get_table_names()) == old_tables | {
             "login_sessions", "login_failures", "advisor_changes", "first_meetings",
             "advice", "consultation_addenda",
+            "insurance_contracts", "insurance_benefits", "insurance_plans", "insurance_versions", "insurance_measures",
         }
     assert login(legacy.test_client(), password=password).status_code == 200
 

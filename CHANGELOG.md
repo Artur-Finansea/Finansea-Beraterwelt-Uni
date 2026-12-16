@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 16.12.2026 – Abnahme 008.1
+
+Artur bestätigte 18/18 Prüfungen ohne Verbesserungswünsche, insgesamt 71. [Abgleich mit dem Prüfplan](ABNAHME-008.1.md). Erneut 50/50 Backend- und 22/22 Frontend-Tests, Lint, Build, beide Compose-Konfigurationen und Demo-Browserlauf bestanden. Marius’ Abnahmen und Abstimmung zu 009 bleiben offen.
+
+## 16.12.2026 – 008.1 · Implementierung auf dem Feature-Branch
+
+- Versicherungsspiegel, dynamische Spartenfelder, versionierte Optimierungskonzepte, Beitrags- und Leistungsvergleich sowie Vollbild und zwei PDF-Ausgaben ergänzt.
+- Fünf additive Tabellen, Revisionskontrolle, private Notizen und Freigabe abgeschlossener Konzepte. Keine automatische Vertragsänderung.
+- 50 Backend- und 22 Frontend-Tests bestanden. Docker-Demo, Browserablauf und gerenderte PDFs geprüft. [Bericht](berichte/008.1/Artur.md) und [Abnahmeplan](ABNAHME-008.1.md).
+
 ## 16.12.2026 – Parallele Zusammenarbeit
 
 - [Zuständigkeiten und Ablauf](ZUSAMMENARBEIT.md) für 008.1 bis 010 vereinbart. Schnittstellenvorschläge und gemeinsame Prüfstellen dokumentiert.

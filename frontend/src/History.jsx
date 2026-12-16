@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { api } from './api'
 import { Summary } from './Guide'
 import './history.css'
+import Insurance from './Insurance'
 
 const endpoint = row => '/api/customers/'+row.customer_id+'/history/'+row.id
 const display = date => date.split('-').reverse().join('.')
@@ -127,6 +128,7 @@ export function Addenda({record,busy,append,changed}) {
 
 function Detail({record,close,run,busy,error,openFirst,notice}) {
     const dialog = useRef(null)
+    const [insuranceOpened,setInsuranceOpened] = useState(false)
     const [dirty,changed] = useState(false)
     const version=record.revision+'-'+record.addenda.length
     useEffect(()=>{
@@ -159,6 +161,10 @@ function Detail({record,close,run,busy,error,openFirst,notice}) {
         {record.format==='first' && <button className="btn btn-primary d-block mt-3" disabled={busy || dirty} onClick={openFirst}>Erstgespräch öffnen</button>}
         {record.format==='legacy' && <article><h3>{record.subject}</h3><p>{record.notes}</p><small>Altbestand · schreibgeschützt</small></article>}
         {record.format==='advice' && <AdviceForm key={version} {...{record,changed,busy}} save={data=>send(data)}/>}
+        {record.format==='advice' && <details className="mt-3" onToggle={e=>{if(e.currentTarget.open)setInsuranceOpened(true)}}>
+            <summary>Versicherungsspiegel öffnen</summary>
+            {insuranceOpened && <Insurance key={record.customer_id} cid={record.customer_id}/>}
+        </details>}
         {record.status==='Abgeschlossen' && <Addenda key={'add'+version} {...{record,changed,busy}} append={data=>send(data,true)}/>}
     </dialog>
 }

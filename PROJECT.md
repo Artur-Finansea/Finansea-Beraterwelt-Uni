@@ -71,7 +71,13 @@ Geplante Beratungen und Entwürfe können gespeichert und fortgesetzt werden. Ab
 | 008.2 Altersvorsorgevergleich nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse | Zulässige Ausgangswerte für eigenständige Vergleiche übernehmen und Berechnungsstände zuordnen |
 | 008.3 Beratungsdokumentation mit PDF-Ausgabe | Beratungsdokumentation | Freigegebene Gesprächsstände und zulässige Nachträge für eine nachvollziehbare Ausgabe auswählen |
 
-Diese drei Werkzeuge und der Bereich Aufgaben sind als geplant gekennzeichnet. Artur hat [008](ABNAHME-008.md) am 16.12.2026 persönlich abgenommen. Marius’ Abnahme bleibt offen.
+008.1 ist auf dem Feature-Branch umgesetzt. 008.2, 008.3 und die Aufgabenverwaltung bleiben offen. Artur hat [008](ABNAHME-008.md) am 16.12.2026 persönlich abgenommen. Marius’ Abnahme bleibt offen.
+
+### Versicherungsspiegel und Optimierung ab 008.1
+
+Die Akte und Folgeberatungen öffnen denselben Versicherungsbestand. Der Berater erfasst Verträge und Leistungen, bewertet sie und vergleicht mehrere versionierte Konzepte. Kundenentscheidung, Annahme durch den Versicherer und tatsächliche Umsetzung sind getrennt. Nur manuelle Bestandspflege verändert Verträge. Unbekannte Beträge kennzeichnen unvollständige Summen.
+
+Kundenansicht und PDFs verwenden eine definierte Feldauswahl. Nach Beraterwechsel bleiben private Notizen geschützt. Nur freigegebene Schlussstände fremder Konzepte sind für Nachfolger sichtbar. Das illustrative Sparbeispiel und die beiden Übersichts-PDFs haben einen engeren Umfang als 008.2 und 008.3. [Details und Grenzen](berichte/008.1/Artur.md).
 
 ## Technischer Rahmen
 
@@ -82,6 +88,6 @@ Diese drei Werkzeuge und der Bereich Aufgaben sind als geplant gekennzeichnet. A
 
 ## Abnahme
 
-Artur hat 005, 006, 006.1, [007](ABNAHME-007.md) und [008](ABNAHME-008.md) mit insgesamt 53 bestandenen manuellen Prüfungen abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
+Artur hat 005, 006, 006.1, [007](ABNAHME-007.md), [008](ABNAHME-008.md) und [008.1](ABNAHME-008.1.md) mit insgesamt 71 bestandenen manuellen Prüfungen abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).
