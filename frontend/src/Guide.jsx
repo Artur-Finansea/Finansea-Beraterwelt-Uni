@@ -15,7 +15,7 @@ function House({data,set}) {
         </section>)}</div><small>Gemeinsame Orientierung, keine vollständige Bedarfsanalyse nach DIN 77230.</small></>
 }
 
-function Summary({data,results}) {
+export function Summary({data,results}) {
     return <div className="recap">{Object.entries(labels).map(([k,label]) => {
         if (k==='house') return data.house && <House key={k} data={data}/>
         if (k==='numbers') return results && <section key={k}><b>Monatliche Modellwerte</b>

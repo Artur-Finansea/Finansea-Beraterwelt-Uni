@@ -20,7 +20,7 @@ Alternativ mit dem Compose-Plugin (`docker compose version`).
 docker compose up --build
 ```
 
-Das Terminal geöffnet lassen. In einem zweiten Terminal zeigt `docker compose ps` nach dem Start für beide Dienste `healthy`. Unter [localhost:8080](http://localhost:8080) erscheint die Anmeldung. [Die Status-API](http://localhost:8080/api/status) bleibt für die Healthchecks öffentlich. Das Dashboard zählt die sichtbaren aktiven Kunden. Beratungen, Beratungshistorie und Aufgaben sind als geplant gekennzeichnet.
+Das Terminal geöffnet lassen. In einem zweiten Terminal zeigt `docker compose ps` nach dem Start für beide Dienste `healthy`. Unter [localhost:8080](http://localhost:8080) erscheint die Anmeldung. [Die Status-API](http://localhost:8080/api/status) bleibt für die Healthchecks öffentlich. Das Dashboard zählt sichtbare aktive Kunden und alle zugänglichen Gespräche. Aufgaben sind in Planung.
 
 ## Lokaler Schnelllogin für die Abnahme (006.1)
 
@@ -206,3 +206,24 @@ Im regulären Betrieb nach einem Neubau mit Passwort anmelden. Beide Betriebsart
 Artur bestätigte am 15.12.2026 alle 15 Prüfungen einschließlich nativem Vollbild im normalen Browser. Marius’ Abnahme steht aus.
 
 [Persönliches Abnahmeprotokoll](ABNAHME-007.md) · [Rechenmodelle, Grenzen und Testbericht](ENTWICKLUNGSBERICHT.md)
+
+## Kundenberatung und Beratungshistorie · 008
+
+Nach dem Update die gewünschte Betriebsart neu bauen. Für die Abnahme ausschließlich das isolierte Demo-Projekt nutzen.
+
+```powershell
+docker compose -p finansea-local-demo -f docker-compose.demo.yml up --build -d --wait
+```
+
+1. [Demo auf Port 8081](http://localhost:8081) neu laden. Als Artur unter **Kunden → Akte öffnen** eine aktive fiktive Akte auswählen. Der Reiter „Stammdaten“ zeigt die Kontaktdaten. Das Erstgespräch bleibt auf der Übersicht erreichbar.
+2. **Beratungshistorie → + Neue Beratung** öffnen. Art, Gesprächstag, Anlass und Startstatus auswählen. Das angemeldete Konto ist der ursprüngliche Autor. Ohne vorhandene Freigabe sind die Eingabefelder leer.
+3. Übernommene Angaben prüfen. Nur fiktive Daten und keine Gesundheitsangaben in Freitexten eingeben. Folgeberatungen mit „Entwurf speichern“ oder „Als geplant speichern“ sichern. Anders als beim Erstgespräch gibt es hier keine automatische Speicherung.
+4. Über „Fortsetzen“ weiterarbeiten. Empfehlungen beim Abschluss begründen. Freigabe für nachfolgende Berater bewusst wählen. Sie umfasst auch den Anlass und übernommene fachliche Angaben. „Abschließen“ oder „Gespräch abbrechen“ bestätigen. Beide Status sind endgültig.
+5. Über die Hauptnavigation **Beratungshistorie** öffnen. Nach Name, Kundennummer, Berater oder Anlass suchen. Kunde, Art, Status und beide Datumsgrenzen lassen sich kombinieren. „Zurücksetzen“ zeigt alle zugänglichen Einträge. Die Aktenansicht ist stets auf einen Kunden begrenzt.
+6. Über „Details“ einen Abschluss aufrufen und bei Bedarf einen Nachtrag festschreiben. Jeder Nachtrag hat eine eigene Freigabe. Ohne Häkchen sehen ihn nur sein Autor mit fortbestehendem Zugriff und die Administration. Auch abgeschlossene Erstgespräche können Nachträge erhalten. Dafür den Verlauf in der Akte verwenden.
+
+Der Startbefehl ergänzt zwei Tabellen über `init-db`. Bei lokaler Entwicklung ohne Docker diesen Schritt erneut ausführen. Alte Volumes behalten. Der Dashboard-Wert zählt auch geplante und abgebrochene Gespräche sowie sichtbare Einträge archivierter Akten.
+
+Artur hat 008 am 16.12.2026 mit 16/16 bestandenen Prüfungen abgenommen. Marius’ Abnahme steht aus. Die Versionskonfliktbehandlung ist technisch geprüft und von Artur nicht ausdrücklich persönlich bestätigt.
+
+[Persönliches Prüfprotokoll 008](ABNAHME-008.md) · [Technische Übergabe](ENTWICKLUNGSBERICHT.md) · [Weitere Werkzeuge](ROADMAP.md)

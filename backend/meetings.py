@@ -81,6 +81,12 @@ def validate(data, final):
         raise ValueError("Der Folgetermin muss nach dem Tag der Unterlagenfrist liegen.")
 
 
+def released_answers(item):
+    keys = set(item.answers.get("share", []))
+    fields = (keys & SHARED) | (NUMBERS if "numbers" in keys else set())
+    return {k: item.answers[k] for k in fields if k in item.answers}
+
+
 def register_meetings(app, db, Customer, Consultation, FirstMeeting, required):
     api = Blueprint("meetings", __name__, url_prefix="/api/customers/<int:cid>/meetings")
 
@@ -105,8 +111,7 @@ def register_meetings(app, db, Customer, Consultation, FirstMeeting, required):
             if full:
                 out.update(answers=item.answers, revision=item.revision, results=item.results)
             else:
-                fields = (keys & SHARED) | (NUMBERS if "numbers" in keys else set())
-                out["answers"] = {k: item.answers[k] for k in fields if k in item.answers}
+                out["answers"] = released_answers(item)
                 if "numbers" in keys:
                     out["results"] = item.results
         return out

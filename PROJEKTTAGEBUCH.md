@@ -399,3 +399,44 @@ Im Browser war nach dem Neubau zuerst ein Neuladen nötig. Mit dem Demo-Konto Ar
 **Beiträge und Dateien.** Artur führte die persönliche Prüfung durch. Codex wiederholte die automatisierten Tests, prüfte die Git-Ausgangslage und aktualisierte ABNAHME-007.md, PROJECT.md, README.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und PROJEKTTAGEBUCH.md. Keine funktionalen Änderungen. Die Implementierungsdateien stehen im vorherigen Eintrag.
 
 **Ausarbeitung und nächste Schritte.** Die beiden Browserumgebungen zeigen, weshalb automatisierte Prüfungen und die persönliche Abnahme im Zielbrowser getrennt dokumentiert werden. Marius’ Prüfergebnisse für 005, 006, 006.1 und 007 nach seiner Rückmeldung ergänzen. Anschließend Folgeberatung und Historie einschließlich Zugriffsregeln planen.
+
+## 15.12.2026 – Auftrag 008 · Kundenberatung und Beratungshistorie
+
+**Aufgabenstellung und Ausgangslage.** Artur beauftragte sechs weitere Gesprächsarten sowie einen gemeinsamen Verlauf innerhalb der Akte und im Hauptmenü. Die bestehende Akte führte bereits Erstgespräche mit Freigaben. Der Arbeitsstand war sauber. Nach zunächst fehlender DNS-Auflösung bestätigte der erneute GitHub-Abgleich `e7777ea` als lokalen und veröffentlichten Stand auf main.
+
+**Ergebnis.** Bestandsaufnahme, Bedarfsanalyse, Ergebnisgespräch, Vertragsberatung, Jahresgespräch und Sonstiges Kundengespräch verwenden ein gemeinsames Formular. Gesprächsdatum, Autor, Anlass, Bedürfnisse, Sparten, Handlungsbedarf, Empfehlungen und Gründe, Entscheidungen, Fragen, Vereinbarungen, Folgetermin und interne Notizen sind nachvollziehbar. Aus der letzten freigegebenen Erstberatung gelangen ausgewählte Angaben in die neue Beratung. Die Originaldaten bleiben bestehen. Die Historie zeigt alle sichtbaren Gespräche nach Termin, grenzt sie über Suche und Filter ein und erlaubt die Fortsetzung offener Einträge. Das Dashboard zählt die sichtbaren Gespräche.
+
+**Entscheidungen und Begründung.** Die Datenbank beschränkt den Grundtyp auf Erstgespräch und Beratung. Eine zusätzliche 1:1-Tabelle `advice` trägt die sechs Unterarten und verweist optional auf die Erstgesprächsquelle. So bleibt das bisherige Schema gültig. `consultation_addenda` ergänzt Abschlüsse durch neue Datensätze mit eigenem Autor, Zeitpunkt und Freigabe. Die Revision verhindert das unbemerkte Überschreiben paralleler Entwurfsänderungen. Die Speicherung in Folgeberatungen erfolgt ausdrücklich per Schaltfläche. Historische Datensätze ohne Erweiterung bleiben lesbar.
+
+Auszüge aus `backend/history.py`. Die erste Zeile begrenzt die Abfrage im Beraterzweig. Die zweite verwendet die gemeinsame Feldauswahl aus 007 bei der Anlage.
+
+```python
+stmt = stmt.where(Customer.advisor_id == g.user.id)
+answers = released_answers(first) if first else {}
+```
+
+**Sicherheit und Prozess.** Bei Wechsel verliert der Vorgänger seinen normalen Aktenzugriff. Erstgespräche behalten ihre Feldfreigaben. Bei den neuen Beratungen ist die Weitergabe von Anlass und Fachfeldern standardmäßig deaktiviert. Interne Notizen sind davon ausgeschlossen. Ein Nachtrag hat eine eigene Sichtbarkeit und erfordert weiterhin Zugriff auf den Abschluss. Die Regeln gelten serverseitig auch für direkte API-Aufrufe.
+
+**Probleme und Lösungen.** Eine Lint-Warnung zur Erzeugung des heutigen Datums im Renderdurchlauf wurde durch einmalige Initialisierung gelöst. Beim Browserlauf führte „Zur Akte“ aus einem über die globale Historie geöffneten Erstgespräch zum Verlauf. Die Navigation wurde korrigiert und nach erneutem Demo-Build mit der betroffenen Akte geprüft.
+
+**Tests.** Abschließend 43/43 Backend-Tests in 21,70 Sekunden und 18/18 Frontend-Tests bestanden. Lint, Build mit Erhalt bestehender Ausgaben und beide Compose-Konfigurationen erfolgreich. Die additive Migration bewahrte ein bestehendes Erstgespräch und einen alten Beratungseintrag bei zweimaligem Start der Initialisierung. In der isolierten Demo auf Port 8081 wurden für Lina Beispiel die Übernahme aus 007, Planung, Eingabe, Entwurf, Fortsetzen, Abschluss, Schreibschutz, interner Nachtrag, Filter und Wiederaufruf geprüft. Das Konto Marius sah den fremden Testeintrag nicht. Bei 390 Pixeln Breite funktionierten Auswahl und Rückweg ohne horizontalen Überlauf. Beraterwechsel und Abbruch wurden im Backend getestet. Kein neuer regulärer Containerstart, kein Azure-Test und keine persönliche Abnahme.
+
+**Dateien.** Neu sind `backend/history.py`, `backend/tests/test_history.py`, `frontend/src/History.jsx`, `frontend/src/history.css`, `frontend/tests/history.test.js` und `ABNAHME-008.md`. Geändert wurden `backend/.dockerignore`, `backend/Dockerfile`, `backend/app.py`, `backend/auth.py`, `backend/meetings.py`, die Backend-Tests test_auth.py, test_database.py und test_meetings.py, die React-Dateien App.jsx, Customers.jsx, Guide.jsx, der Frontend-Test auth.test.js sowie AGENTS.md, PROJECT.md, README.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und dieses Tagebuch.
+
+**Beiträge und KI-Einsatz.** Quelle ist Arturs Auftrag 008. Er bestätigte den Versicherungsspiegel 008.1, den Altersvorsorgevergleich nach funktionalem Vorbild von Honorarkonzept 008.2 und die PDF-Beratungsdokumentation 008.3. Codex analysierte den Bestand, entwickelte die Erweiterung, führte Tests einschließlich Demo-Browserlauf durch und schrieb die Dokumentation. Die Demo-Rollen Artur und Marius wurden von Codex bedient. Für Marius ist in diesem Auftrag kein eigener Umsetzungsbeitrag belegt.
+
+**Ausarbeitung und offene Aufgaben.** Am Beispiel der Übernahme von Zielen lässt sich zeigen, wie Daten wiederverwendet werden und der ursprüngliche Gesprächsstand erhalten bleibt. Ein Nachtrag demonstriert die Trennung von Abschluss und späterer Ergänzung. Eine messbare Zeitersparnis wurde nicht untersucht. Artur und Marius prüfen mit [ABNAHME-008.md](ABNAHME-008.md). Die drei Werkzeuge, Aufgaben und Azure bleiben separate Schritte. Kein Commit und kein Push.
+
+## 16.12.2026 – Nachtrag zu 008 vom 15.12. · Persönliche Abnahme und Veröffentlichungsfreigabe
+
+**Auftrag und Ausgangslage.** Die Kundenberatung und Historie lagen lokal auf Basis von `e7777ea` vor. Artur gab Commit und Push unter der Bedingung erfolgreicher Tests und eines unveränderten Remote-Stands frei. Die erste GitHub-Abfrage scheiterte an der DNS-Auflösung. Die Wiederholung mit Netzwerkzugriff bestätigte denselben Stand auf main.
+
+**Arturs Beitrag und Quelle.** Laut seiner Abnahmemeldung vom 16.12.2026 bestätigte Artur 6/6 Prüfungen zur Kundenberatung, 5/5 zur Beratungshistorie und 5/5 zu Sicherheit und Integration. Alle 16 Prüfungen bestanden, keine Verbesserungswünsche. Die früheren Ergebnisse zu 005, 006, 006.1 und 007 ergeben mit 008 insgesamt 7 + 10 + 5 + 15 + 16 = 53 bestandene manuelle Prüfungen. Marius’ persönliche Abnahmen stehen weiterhin aus.
+
+**Entscheidung zum Nachweis.** Das Abnahmeprotokoll trennt die gemeldeten Bereichsergebnisse vom detaillierten Prüfplan. Artur hat die Versionskonfliktbehandlung nicht ausdrücklich persönlich abgenommen. In `backend/tests/test_history.py` prüft `assert save(a,row).status_code == 409` einen erneuten Schreibversuch mit veralteter Revision. Der technische Nachweis zählt nicht zusätzlich als manuelle Prüfung.
+
+**Tests und Probleme.** Codex wiederholte die Tests. 43/43 Backend-Tests mit isolierten Datenbanken bestanden in 22,80 Sekunden. Auch 18/18 Frontend-Tests bestanden. Beim ersten Lauf meldete Vite einen Zugriffsfehler beim Aufräumen eines temporären Cache-Verzeichnisses. Der erneute Lauf mit erweitertem Zugriff bestand ohne Meldung. Oxlint, Vite-Build mit Erhalt bestehender Ausgaben und beide Compose-Konfigurationsprüfungen erfolgreich. Keine erneute Browserprüfung, kein neuer Containerstart und kein Azure-Test.
+
+**Dateien und KI-Einsatz.** Codex dokumentierte die Abnahme und bereitete die Veröffentlichung vor. In diesem Schritt wurden ABNAHME-008.md, README.md, PROJECT.md, ROADMAP.md, CHANGELOG.md, ENTWICKLUNGSBERICHT.md und PROJEKTTAGEBUCH.md aktualisiert. Der Funktionsstand aus dem vorherigen Eintrag blieb unverändert.
+
+**Ausarbeitung und offene Aufgaben.** Der Unterschied zwischen automatisiertem Konflikttest und persönlicher Abnahme eignet sich für den Abschnitt zur Qualitätssicherung. Marius’ Ergebnisse nach seiner Rückmeldung ergänzen. Für 008.1 Vertragsfelder und Rechte abstimmen. 008.2 und 008.3 bleiben eigene Aufträge.

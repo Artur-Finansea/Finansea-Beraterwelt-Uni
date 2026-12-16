@@ -89,7 +89,8 @@ def test_model():
 def test_additive_upgrade():
     app = create_app(dict(TESTING=True, SQLALCHEMY_DATABASE_URI="sqlite:///:memory:"))
     with app.app_context():
-        db.metadata.create_all(db.engine,tables=[t for t in db.metadata.sorted_tables if t.name!="first_meetings"])
+        db.metadata.create_all(db.engine,tables=[t for t in db.metadata.sorted_tables
+                                                if t.name not in {"first_meetings","advice","consultation_addenda"}])
         from app import User, Customer
         from secrets import token_urlsafe
         from werkzeug.security import generate_password_hash

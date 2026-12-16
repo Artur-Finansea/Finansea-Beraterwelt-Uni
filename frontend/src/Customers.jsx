@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from './api'
 import { MeetingList } from './Meeting'
+import History from './History'
 
 const groups = [
     ['Person', [
@@ -81,7 +82,10 @@ export function CustomerTable({ rows, open }) {
     </div>
 }
 
-function Details({ row, edit, back, toggle, busy }) {
+const sections = ['Übersicht','Stammdaten','Beratungshistorie','Versicherungsverträge','Finanzanalyse','Beratungsdokumentation','Aufgaben']
+
+function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }) {
+    const [section, change] = useState('Übersicht')
     return <>
         <button className="btn btn-link px-0 mb-2" onClick={back} disabled={busy}>← Kundenübersicht</button>
         <article className="panel">
@@ -97,7 +101,16 @@ function Details({ row, edit, back, toggle, busy }) {
                     </button>
                 </div>
             </div>
-            <div className="row mt-4">
+            <nav aria-label="Kundenakte" className="file-tabs">{sections.map((name,i)=>
+                <button key={name} aria-current={section===name?'page':undefined} onClick={()=>change(name)}>
+                    {name}{i>2 && <small>In Planung</small>}</button>)}</nav>
+            {section==='Übersicht' && <div className="spread">
+                <div>{row.email || 'Keine E-Mail hinterlegt'} · {row.mobile || row.phone || 'Keine Rufnummer'}</div>
+                <button className="btn btn-primary" onClick={()=>change('Beratungshistorie')}>
+                    {row.is_archived?'Verlauf ansehen':'Zur Kundenberatung →'}</button>
+            </div>}
+            {sections.indexOf(section)>2 && <p className="mb-0">{section} · In Planung</p>}
+            {section==='Stammdaten' && <><div className="row mt-4">
                 {groups.map(([title, fields]) => <section className="col-lg-4" key={title}>
                     <h2 className="h5">{title}</h2>
                     <dl>{fields.map(([key, label]) => <div key={key}>
@@ -106,8 +119,10 @@ function Details({ row, edit, back, toggle, busy }) {
                     </div>)}</dl>
                 </section>)}
             </div>
-            <small>Erstellt am {formatTime(row.created_at)} · Zuletzt geändert am {formatTime(row.updated_at)}</small>
+            <small>Erstellt am {formatTime(row.created_at)} · Zuletzt geändert am {formatTime(row.updated_at)}</small></>}
         </article>
+        {section==='Übersicht' && <MeetingList customer={row} open={openMeeting} failed={failed}/>}
+        {section==='Beratungshistorie' && <History customer={row} {...{openMeeting,signOut}}/>}
     </>
 }
 
@@ -220,9 +235,8 @@ export default function Customers({ user, signOut, initial, openMeeting }) {
         {busy && <p role="status">Bitte warten …</p>}
         {editing ? <CustomerForm row={row || {}} {...{admin, advisors, busy}} submit={save}
             cancel={() => {clear(); setEditing(false)}}/> :
-            row ? <><Details {...{row, busy, toggle}} back={() => {clear(); setRows(null); setRow(null)}}
-                edit={() => {clear(); setEditing(true)}}/>
-                <MeetingList key={row.id} customer={row} open={openMeeting} failed={failed}/></> : <>
+            row ? <Details key={row.id} {...{row, busy, toggle, openMeeting, failed, signOut}} back={() => {clear(); setRows(null); setRow(null)}}
+                edit={() => {clear(); setEditing(true)}}/> : <>
                 <div className="d-flex justify-content-between gap-2 flex-wrap mb-4">
                     <h1>Kunden</h1>
                     <button className="btn btn-primary" disabled={busy || rows === null}

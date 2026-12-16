@@ -70,6 +70,7 @@ def test_init_db_creates_all_tables_and_enables_foreign_keys(app):
 
     assert table_names == {
         "consultations", "customers", "tasks", "users", "login_sessions", "login_failures", "advisor_changes", "first_meetings",
+        "advice", "consultation_addenda",
     }
     assert foreign_keys_enabled == 1
 

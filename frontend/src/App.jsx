@@ -4,6 +4,7 @@ import './index.css'
 import { api } from './api'
 import Customers from './Customers'
 import Meeting from './Meeting'
+import History from './History'
 
 function Password({ name = 'password', label = 'Passwort', current = false }) {
     const [show, setShow] = useState(false)
@@ -65,10 +66,13 @@ export function Login({ submit, busy, notice, demoAccounts = [], quickLogin }) {
 
 export function Dashboard({ user }) {
     const [count, setCount] = useState('…')
+    const [total, setTotal] = useState('…')
     const [status, setStatus] = useState('Verbindung wird hergestellt …')
     useEffect(() => {
         api('/api/customers/count').then(data => setCount(data.active))
             .catch(() => setCount('Nicht verfügbar'))
+        api('/api/history').then(data => setTotal(data.rows.length))
+            .catch(() => setTotal('Nicht verfügbar'))
         api('/api/status').then(data => setStatus(data.status))
             .catch(() => setStatus('Backend nicht erreichbar'))
     }, [])
@@ -80,7 +84,7 @@ export function Dashboard({ user }) {
             {['Aktive Kunden', 'Beratungsgespräche', 'Offene Aufgaben'].map((title, index) =>
                 <div className="col-md-4" key={title}>
                     <article className="panel"><h2 className="h6">{title}</h2>
-                        {index === 0 ? <strong className="fs-2">{count}</strong> : <small>In Planung</small>}
+                        {index < 2 ? <strong className="fs-2">{index === 0 ? count : total}</strong> : <small>In Planung</small>}
                     </article>
                 </div>)}
         </section>
@@ -158,15 +162,14 @@ export function Workspace({ user, page, navigate, logout, busy, children }) {
     return <>
         <header><nav className="container d-flex align-items-center flex-wrap gap-2 py-3" aria-label="Hauptnavigation">
             <div className="wordmark me-auto"><span>F</span> Finansea</div>
-            {['Dashboard', 'Kunden', ...(user.role === 'admin' ? ['Benutzer'] : []), 'Mein Profil'].map(name =>
+            {['Dashboard', 'Kunden', 'Beratungshistorie', ...(user.role === 'admin' ? ['Benutzer'] : []), 'Mein Profil'].map(name =>
                 <button className="btn" aria-current={page === name ? 'page' : undefined}
                     key={name} disabled={busy} onClick={() => navigate(name)}>{name}</button>)}
             <button className="btn" disabled={busy} onClick={logout}>Abmelden</button>
         </nav>
         <div className="planned"><div className="container py-2 d-flex flex-wrap gap-3">
             <strong>In Planung</strong>
-            {['Beratungen', 'Beratungshistorie', 'Aufgaben'].map(label =>
-                <span key={label} aria-disabled="true">{label}</span>)}
+            <span aria-disabled="true">Aufgaben</span>
         </div></div>
         </header>
         <main className="container py-5">
@@ -262,6 +265,7 @@ export default function App() {
         run(async () => setUser((await api('/api/auth/login', 'POST', data)).user))
     }}/>
     if (meeting) return <Meeting {...meeting} signOut={signOut} close={row => {
+        if (row) setPage('Kunden')
         setReturnRow(row)
         setMeeting(null)
     }}/>
@@ -272,6 +276,7 @@ export default function App() {
         {busy && <p role="status">Anfrage läuft …</p>}
         {page === 'Dashboard' && <Dashboard user={user}/>}
         {page === 'Kunden' && <Customers user={user} signOut={signOut} initial={returnRow} openMeeting={setMeeting}/>}
+        {page === 'Beratungshistorie' && <History openMeeting={setMeeting} signOut={signOut}/>}
         {page === 'Benutzer' && user.role === 'admin' &&
             <Users {...{user, users, run, refresh, busy, signOut}} clear={() => setMessage(null)}/>}
         {page === 'Mein Profil' && <form className="panel narrow" onSubmit={event => {

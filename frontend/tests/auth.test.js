@@ -37,7 +37,8 @@ test('Dashboard zeigt einen Ladezustand und kennzeichnet geplante Bereiche', () 
     const html = renderToStaticMarkup(createElement(Dashboard, {user:{full_name:'Demo'}}))
     assert.match(html, /Aktive Kunden/)
     assert.match(html, /…/)
-    assert.equal(html.match(/In Planung/g).length, 2)
+    assert.match(html, /Beratungsgespräche/)
+    assert.equal(html.match(/In Planung/g).length, 1)
 })
 
 test('Login maskiert das Passwort und sperrt den Button beim Laden', () => {

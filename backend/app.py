@@ -14,10 +14,12 @@ if __package__:
     from .auth import register_auth
     from .customers import migrate_customers, register_customers
     from .meetings import register_meetings
+    from .history import register_history
 else:
     from auth import register_auth
     from customers import migrate_customers, register_customers
     from meetings import register_meetings
+    from history import register_history
 
 
 db = SQLAlchemy()
@@ -194,6 +196,29 @@ class FirstMeeting(db.Model):
     __mapper_args__ = {"version_id_col": revision}
 
 
+class Advice(db.Model):
+    """Fachliche Unterart einer Beratung, ohne Änderung der alten Typprüfung."""
+    __tablename__ = "advice"
+    consultation_id = db.Column(db.ForeignKey("consultations.id"), primary_key=True)
+    kind = db.Column(db.String(50), nullable=False)
+    fields = db.Column(db.JSON, nullable=False)
+    source_id = db.Column(db.ForeignKey("first_meetings.consultation_id"))
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    updated_at = db.Column(db.DateTime, nullable=False, default=db.func.now())
+    __mapper_args__ = {"version_id_col": revision}
+
+
+class Addendum(db.Model):
+    __tablename__ = "consultation_addenda"
+    id = db.Column(db.Integer, primary_key=True)
+    consultation_id = db.Column(db.ForeignKey("consultations.id"), nullable=False, index=True)
+    author_id = db.Column(db.ForeignKey("users.id"), nullable=False)
+    author = db.relationship(User)
+    body = db.Column(db.Text, nullable=False)
+    shared = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=db.func.now())
+
+
 class Task(db.Model):
     __tablename__ = "tasks"
 
@@ -318,6 +343,7 @@ def create_app(test_config=None):
         prepare_demo = register_demo(app, db, User, start_session)
     register_customers(app, db, User, Customer, AdvisorChange, required)
     register_meetings(app, db, Customer, Consultation, FirstMeeting, required)
+    register_history(app, db, Customer, Consultation, FirstMeeting, Advice, Addendum, required)
 
     @app.route("/")
     def home():

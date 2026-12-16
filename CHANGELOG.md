@@ -1,5 +1,18 @@
 # Änderungsprotokoll
 
+## 16.12.2026 – Persönliche Abnahme von 008 durch Artur
+
+- [Kundenberatung 6/6, Beratungshistorie 5/5, Sicherheit und Integration 5/5](ABNAHME-008.md). Keine Verbesserungswünsche. Insgesamt hat Artur 53 manuelle Prüfungen bestanden. Marius’ Abnahmen stehen aus.
+- 43 Backend- und 18 Frontend-Tests erneut bestanden. Die Prüfung veralteter Revisionen ist technisch belegt. Artur hat sie nicht ausdrücklich persönlich abgenommen. Keine weiteren Funktionsänderungen.
+
+## 15.12.2026 – Auftrag 008 · Kundenberatung und Beratungshistorie
+
+- Sechs weitere Gesprächsarten, Planung, Entwürfe, Abschluss, Abbruch, Übernahme freigegebener Erstgesprächsinhalte und unveränderliche Nachträge ergänzt.
+- Akte in sieben Bereiche gegliedert. Gemeinsamer Verlauf mit Suche und Filtern, dazu Gesprächszahl auf dem Dashboard. Bestehende Erstgespräche bleiben erreichbar.
+- Zwei Tabellen additiv ergänzt. Rollen, Zuordnung und Freigabe für Verlauf und Einzelzugriff geprüft.
+- 43 Backend- und 18 Frontend-Tests bestanden. Lint, Build, beide Compose-Konfigurationen und der Browserablauf in der isolierten Demo geprüft. [Persönliche Abnahmen](ABNAHME-008.md) offen.
+- 008.1 Versicherungsspiegel, 008.2 Altersvorsorgevergleich und 008.3 PDF-Beratungsdokumentation als separate Anforderungen bestätigt.
+
 ## 15.12.2026 – Auftrag 007 · Interaktives Erstgespräch
 
 - Zehn Abschnitte in drei Phasen aus der Kundenakte erreichbar. Entwürfe mit automatischer Speicherung, Änderungsprüfung, Pause, Abschluss und Abbruch ergänzt.

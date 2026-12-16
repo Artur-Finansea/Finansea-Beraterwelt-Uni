@@ -60,3 +60,9 @@ Nach jeder abgeschlossenen Aufgabe [Roadmap](ROADMAP.md) und [Änderungsprotokol
 - Nur fiktive Angaben und keine Gesundheitsdaten eingeben. Keine Beraterbilder, Kontaktdaten oder Präsentationsdateien in das Repository übernehmen.
 - Bei neuen Feldern zuerst klären, wer sie sehen darf. Interne Informationen von der Präsentationsauswahl in `frontend/src/guideData.js` und der serverseitigen Freigabe in `backend/meetings.py` ausschließen. Rollenwechsel, Entwurf und Abschluss getrennt testen.
 - Rechenparameter mit Primärquelle, Zeitraum und Annahmen im [Entwicklungsbericht](ENTWICKLUNGSBERICHT.md) belegen. Browser- und Servermodell gemeinsam testen. Bestehende Abschlüsse einschließlich ihrer Modellwerte unverändert erhalten.
+
+## Beratungshistorie ab 008
+
+- Für 008.1 bis 008.3 Kunden-ID und Gesprächs-ID wiederverwenden. Vor jeder Anzeige, Übernahme oder Ausgabe Berechtigung und Freigaben serverseitig prüfen. Interne Notizen und private Nachträge aus Freigaben, Suche und späteren Kundendokumenten ausschließen.
+- Abschlüsse erhalten. Ergänzungen als eigene Nachträge mit tatsächlichem Autor, Zeitpunkt und Sichtbarkeit erfassen. Beim Test auch Fremdzugriff, Übergabe, parallele Bearbeitung sowie Altbestand aus 007 prüfen.
+- Versicherungsspiegel, Altersvorsorgevergleich und PDF-Ausgabe sind separate Aufträge. Siehe [Roadmap](ROADMAP.md).

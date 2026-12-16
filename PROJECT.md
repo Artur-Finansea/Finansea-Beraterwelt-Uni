@@ -41,7 +41,7 @@ Ein eigener Projektname trennt Container und Netzwerke. Ein eigenes Datenvolume,
 
 Eine Kundenakte gehört genau einem zuständigen Nutzer. Neue Zuordnungen erfordern einen aktiven Berater. Admins sehen und bearbeiten alle Kunden, auch archivierte, und müssen bei Anlage den Berater wählen. Berater dürfen nur eigene Kunden lesen, anlegen, bearbeiten, archivieren und reaktivieren. Der Server übernimmt ihre ID aus der Sitzung. Die Kundennummer ist unabhängig vom Betreuer.
 
-Beim Wechsel ändert sich `customers.advisor_id`. Eine Zeile in `advisor_changes` verbindet die Kunden-ID mit bisherigem und neuem Berater, dem ausführenden Admin und dem Zeitpunkt. Frühere Beratungen behalten ihre eigene Berater-ID. Aufgaben bleiben ihren bisherigen Nutzern zugewiesen. Für Erstgespräche gelten die folgenden Regeln. Rechte an künftigen Aufgaben und Folgeberatungen sind gesondert zu klären.
+Beim Wechsel ändert sich `customers.advisor_id`. Eine Zeile in `advisor_changes` verbindet die Kunden-ID mit bisherigem und neuem Berater, dem ausführenden Admin und dem Zeitpunkt. Frühere Beratungen behalten ihre eigene Berater-ID. Aufgaben bleiben ihren bisherigen Nutzern zugewiesen. Für Erstgespräche gelten die folgenden Regeln. Für Folgeberatungen gilt die Regel aus 008. Aufgabenrechte sind noch festzulegen.
 
 Vor- und Nachname sind Pflicht. Anrede, Geburtsdatum, E-Mail, Festnetz, Mobilfunk und die Anschrift mit Straße, Hausnummer, fünfstelliger PLZ und Wohnort sind optional. Die PLZ ist Text, damit führende Nullen erhalten bleiben. Das Dashboard zählt nur aktive Akten des jeweils erlaubten Bestands.
 
@@ -55,6 +55,24 @@ Ein Entwurf gehört seinem ursprünglichen Autor und der Kundenakte. Nur bei akt
 
 Die Präsentation läuft innerhalb der angemeldeten Sitzung. Eine explizite Feldauswahl begrenzt die gezeigten Daten. Ein eigener synchronisierter Bildschirm bleibt eine Erweiterung.
 
+## Weiterführende Beratung und Historie ab Auftrag 008
+
+Die Kundenakte verbindet Übersicht, Stammdaten und Beratungshistorie. Für weitere Gespräche stehen Bestandsaufnahme, Bedarfsanalyse, Ergebnisgespräch, Vertragsberatung, Jahresgespräch und Sonstiges Kundengespräch bereit. Die angemeldete Person wird als Autor erfasst. Der Verlauf ordnet Erstgespräche und Beratungen nach Termin und ist zusätzlich über das Hauptmenü erreichbar.
+
+Die letzte zeitlich passende abgeschlossene Erstberatung mit Freigabe dient als Quelle. Ziele, Erwartungen und finanzielle Sicherheit werden soweit freigegeben als Wünsche übernommen. Prüfthemen und Vereinbarungen werden separat vorbelegt. Weitere freigegebene Ergebnisse bleiben über den Quellenverweis einsehbar. Änderungen in der Beratung wirken sich nicht auf die Quelle aus.
+
+Geplante Beratungen und Entwürfe können gespeichert und fortgesetzt werden. Abschlüsse und Abbrüche sind endgültig. Nachträge zu Abschlüssen bleiben als eigenständige Einträge erhalten. Ein Beraterwechsel entzieht dem Vorgänger den Aktenzugriff. Für Nachfolger sind nur ausdrücklich freigegebene Abschlüsse und die dafür freigegebenen Nachträge sichtbar. Die Freigabe einer Folgeberatung umfasst Anlass und fachliche Felder. Interne Notizen, private Nachträge fremder Autoren und die interne Quellenansicht bleiben ausgenommen. Admins behalten den Gesamtzugriff.
+
+### Von Artur bestätigte Erweiterungen
+
+| Auftrag | Bereich der Akte | Künftige Integration |
+| --- | --- | --- |
+| 008.1 Versicherungsspiegel | Versicherungsverträge | Verträge einem Kunden zuordnen und mit der Bestandsaufnahme verknüpfen |
+| 008.2 Altersvorsorgevergleich nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse | Zulässige Ausgangswerte für eigenständige Vergleiche übernehmen und Berechnungsstände zuordnen |
+| 008.3 Beratungsdokumentation mit PDF-Ausgabe | Beratungsdokumentation | Freigegebene Gesprächsstände und zulässige Nachträge für eine nachvollziehbare Ausgabe auswählen |
+
+Diese drei Werkzeuge und der Bereich Aufgaben sind als geplant gekennzeichnet. Artur hat [008](ABNAHME-008.md) am 16.12.2026 persönlich abgenommen. Marius’ Abnahme bleibt offen.
+
 ## Technischer Rahmen
 
 - React und Bootstrap bilden die HTML-Oberfläche. Der Browser ruft relative REST-Pfade unter `/api` auf und verarbeitet JSON. Lokal leitet Vite diese Anfragen an Flask auf Port 5000 weiter.
@@ -64,6 +82,6 @@ Die Präsentation läuft innerhalb der angemeldeten Sitzung. Eine explizite Feld
 
 ## Abnahme
 
-Artur hat 005, 006, 006.1 und [007 mit 15 von 15 Prüfungen](ABNAHME-007.md) persönlich abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
+Artur hat 005, 006, 006.1, [007](ABNAHME-007.md) und [008](ABNAHME-008.md) mit insgesamt 53 bestandenen manuellen Prüfungen abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).

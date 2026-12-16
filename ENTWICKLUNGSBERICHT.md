@@ -1,5 +1,77 @@
 # Finansea-Beraterwelt – Übergabe an ChatGPT
 
+## 16.12.2026 – Abnahme und Übergabe von Auftrag 008
+
+Artur bestätigte am 16.12.2026 die [persönliche Abnahme](ABNAHME-008.md) mit 6/6 Prüfungen der Kundenberatung, 5/5 der Beratungshistorie und 5/5 zu Sicherheit und Integration. Er nannte keine Verbesserungswünsche. Mit 37 früheren Prüfungen und den 16 aktuellen ergeben sich 53 bestandene manuelle Prüfungen. Marius’ Abnahmen zu 005, 006, 006.1, 007 und 008 stehen aus.
+
+**Grenze des Nachweises.** Der automatisierte Backend-Test prüft die Ablehnung einer veralteten Revision mit HTTP 409. Für diesen Teil von Schritt 5 liegt keine ausdrückliche persönliche Bestätigung von Artur vor.
+
+**Erneute Prüfungen.** 43/43 Backend-Tests und 18/18 Frontend-Tests bestanden. Vite meldete beim ersten Lauf einen Zugriffsfehler am temporären Cache. Die Wiederholung bestand ohne diese Meldung. Lint, Build und beide Compose-Konfigurationsprüfungen erfolgreich. Kein erneuter Browserlauf, Containerstart oder Azure-Test bei der Abnahme. Ausschließlich Dokumentation nachgeführt.
+
+Als Nächstes Marius’ Rückmeldungen ergänzen und die Felder und Rechte für den Versicherungsspiegel 008.1 klären. Der folgende Eintrag beschreibt den Entwicklungsstand vor Arturs Abnahme.
+
+## 15.12.2026 – Auftrag 008 · Kundenberatung und Beratungshistorie
+
+**Übergabestand.** Die Erweiterung liegt lokal auf Basis von `e7777ea`. 43 Backend- und 18 Frontend-Tests bestanden. [Startanleitung](README.md) und [16 persönliche Prüfschritte](ABNAHME-008.md) liegen vor. Beide persönlichen Abnahmen stehen aus. Kein Commit und kein Push.
+
+### Fachlicher Ablauf
+
+Im Erstgespräch entsteht eine erste Orientierung. Die anschließende Bestandsaufnahme kann ausgewählte Ergebnisse direkt aufgreifen. Die sechs Gesprächsarten unterscheiden den Anlass der Arbeit. Eine feste Abfolge wird nicht erzwungen. Bestandsaufnahme, Bedarfsanalyse, Ergebnisgespräch, Vertragsberatung, Jahresgespräch und Sonstiges Kundengespräch verwenden dasselbe Formular.
+
+Der Gesprächstag, der angemeldete Autor und der Anlass ordnen den Eintrag zu. Die Fachfelder trennen Wünsche und Bedürfnisse, besprochene Sparten, Handlungsbedarf, Empfehlungen und Gründe, Entscheidungen, offene Fragen, Absprachen und den lokalen Folgetermin. Interne Notizen sind gesondert abgelegt. Das System gibt selbst keine Empfehlung ab. Vor dem Abschließen erfordert eine eingetragene Empfehlung eine Begründung.
+
+Die Akte umfasst Übersicht, Stammdaten, Beratungshistorie und die vier geplanten Bereiche Versicherungsverträge, Finanzanalyse, Beratungsdokumentation und Aufgaben. Die Hauptnavigation zeigt denselben Verlauf über alle berechtigten Akten. Geordnet wird nach Gesprächszeitpunkt absteigend, bei Gleichstand nach ID absteigend. Die Suche kombiniert Wörter aus Name, Nummer, Gesprächsart, Anlass und Berater. Kundenfilter, Gesprächsart, Status sowie inklusive Von- und Bis-Grenzen lassen sich gleichzeitig anwenden. Die Dashboard-Zahl umfasst alle sichtbaren Gespräche unabhängig von Status und Archivierung.
+
+### Modell und Datenübernahme
+
+Die alte SQLite-Prüfbedingung in `consultations` lässt nur Erstgespräch und Beratung zu. Die sechs fachlichen Arten als zusätzliche Werte dieser Spalte würden eine Änderung an der vorhandenen Tabelle erfordern. Daher verwendet die Anwendung weiterhin den Grundtyp Beratung und ergänzt über `db.create_all()` zwei Tabellen.
+
+| Tabelle | Zweck |
+| --- | --- |
+| consultations | Bestehende gemeinsame ID, Kunde, Autor, Gesprächstag, Grundtyp, Betreff, Status, interne Notiz und Erstellungszeit |
+| first_meetings | Unveränderte Erweiterung der Erstgespräche aus 007 |
+| advice | Pro Folgeberatung höchstens eine Erweiterung mit Unterart, strukturierten JSON-Feldern, optionaler Quellen-ID, Revision und Änderungszeit |
+| consultation_addenda | Beliebig viele Nachträge mit Fremdschlüsseln zu Gespräch und Autor, Text, Erstellungszeit und eigener Freigabe |
+
+Quelle ist das nach Gesprächsdatum jüngste abgeschlossene Erstgespräch derselben Akte mit mindestens einer Freigabe. Die gemeinsame Funktion `released_answers` wählt ausschließlich freigegebene Felder aus. Ziele, Erwartungen und finanzielle Sicherheit bilden die editierbare Vorbelegung der Wünsche. Prüfthemen und Vereinbarungen werden separat übernommen. Die Quelle bleibt als Verweis erhalten. Die aufklappbare Quellansicht zeigt die freigegebene Zusammenfassung einschließlich freigegebener Modellwerte. Frühere Notizen und fremde Entwürfe werden nicht kopiert. Ein späterer Abschluss des Erstgesprächs ändert bereits erstellte Beratungen nicht rückwirkend.
+
+Die Beratung speichert explizit. Für Geplant und Entwurf wird die Revision bei jeder Änderung geprüft. Die ursprüngliche Autor-ID bleibt auch bei Bearbeitung durch die Administration erhalten. Eine vollständige Versionshistorie aller Entwurfsänderungen ist nicht vorgesehen. Ein Abschluss oder Abbruch lässt sich über die API nicht wieder öffnen oder überschreiben. Eine Ergänzung erzeugt eine eigene Zeile und lässt den Abschluss unverändert. Altbestände ohne Erweiterung sind zur Wahrung der Altinhalte lesbar und schreibgeschützt. Bei alten Einträgen wird beispielsweise „geplant“ nur in der Ausgabe zu „Geplant“ vereinheitlicht.
+
+### REST-Schnittstelle und Schutz
+
+| Methode und Pfad | Verhalten |
+| --- | --- |
+| GET `/api/history` | Sichtbaren Verlauf mit optionalen Parametern `customer_id`, `q`, `kind`, `status`, `from`, `to` laden |
+| POST `/api/customers/{cid}/advice` | Geplante Beratung oder Entwurf für aktive Akte anlegen |
+| GET `/api/customers/{cid}/history/{mid}` | Berechtigte Details und sichtbare Nachträge lesen. Für die interaktive Erstgesprächsansicht bleibt die Schnittstelle aus 007 zuständig. |
+| PATCH auf demselben Pfad | Beratungsfelder mit passender Revision aktualisieren. Nicht übergebene Felder bleiben bestehen. |
+| POST `/api/customers/{cid}/history/{mid}/addenda` | Endgültigen Nachtrag zu einem Abschluss in einer aktiven Akte hinzufügen |
+
+Aktives Konto, Sitzung und CSRF werden über die bestehenden Schutzfunktionen geprüft. Flask schränkt die SQL-Abfrage für Berater auf aktuell zugewiesene Kunden ein und prüft zusätzlich die konkrete Gesprächs-ID innerhalb der angefragten Akte. Die Freigabe wird vor der Textsuche ausgewertet. Fehlender Zugriff und fehlendes Objekt führen beim Einzelzugriff zu HTTP 404. Ungültige Eingaben ergeben HTTP 400, Versionskonflikte oder Schreibschutz HTTP 409.
+
+| Rolle | Zugriff nach Übergabe |
+| --- | --- |
+| Bisheriger Berater | Kein regulärer Zugriff auf die übertragene Akte, auch nicht auf selbst verfasste Gespräche |
+| Neuer Berater | Eigene Einträge sowie freigegebene Abschlüsse. Bei Erstgesprächen gilt die Auswahl einzelner Felder. Bei Folgeberatungen gilt eine gemeinsame Freigabe für Anlass und Fachfelder. Die internen Notizen und die verknüpfte Quellansicht des Vorgängers fehlen. |
+| Administrator | Alle Gespräche einschließlich interner Notizen. Bearbeitbar bleiben nur offene Einträge aktiver Akten. |
+
+Nachträge benötigen immer Zugriff auf das zugrunde liegende Gespräch. Interne Nachträge sehen nur der weiterhin berechtigte Verfasser und die Administration. Andere berechtigte Berater sehen ausschließlich ausdrücklich freigegebene Nachträge. Es gibt keine Änderungs- oder Löschroute dafür. Der Schutz gilt auf Anwendungsebene. Die SQLite-Datei ist kein revisionssicheres Archiv.
+
+### Integration der bestätigten Werkzeuge
+
+Artur hat 008.1 Versicherungsspiegel, 008.2 Altersvorsorgevergleich nach funktionalem Vorbild von Honorarkonzept und 008.3 Beratungsdokumentation mit PDF-Ausgabe bestätigt. Als gemeinsamer Bezug dienen Kunden- und Gesprächs-ID. Verträge können später einer Akte zugeordnet, Vergleichsstände mit einem Gespräch verknüpft und Dokumentversionen aus einem ausdrücklich ausgewählten Stand erzeugt werden. Eine Freigabe für Berater ist keine automatische Erlaubnis für den Versand oder eine Kundenausgabe. Die drei Werkzeuge sind separat geplant und in 008 nicht implementiert.
+
+### Prüfprotokoll und Grenzen
+
+- 43/43 Backend-Tests mit isolierten Datenbanken bestanden. Vier zusätzliche Testabläufe prüfen die sechs Arten, Suche und Reihenfolge, Entwurf, Teiländerung, Abschluss, Nachträge, fremde Akten, Wechsel, Archiv und Migration. Die Migration wurde zweimal über einem 007-Schema mit Erstgespräch und älterer Beratung ausgeführt. Der ursprüngliche Erstgesprächsabruf blieb gleich.
+- 18/18 Frontend-Tests bestanden. Fünf neue Tests prüfen Navigation, Formular, Filter, Zeitleiste, gesperrte Ansicht und Nachträge. Oxlint und Vite-Build erfolgreich. Die anfängliche Warnung zur Datumserzeugung während des Renderns wurde durch einmalige Initialisierung behoben.
+- Beide Compose-Konfigurationen geprüft. Nur die isolierte Demo gebaut und gestartet. In der Akte Lina Beispiel wurde eine Bestandsaufnahme als geplant angelegt. Freigegebenes Ziel und Erwartung aus 007 erschienen im Formular. Nach Eingabe der Fachfelder, interner Testnotiz und Folgetermin wurde ein Entwurf gespeichert und wieder geöffnet. Abschluss mit Freigabe, gesperrte Felder und ein interner Nachtrag mit Autor und Zeit wurden im Browser geprüft. Die fiktiven Einträge bleiben im Demo-Volume.
+- In der globalen Historie ergaben Suche, Typ, Status und beide Datumsgrenzen zusammen einen Treffer. Der Nachtrag blieb sichtbar. Das Demo-Konto Marius fand den fremden Testeintrag nicht. Der eigentliche Beraterwechsel und der Abbruch wurden automatisiert im Backend getestet. Bestehende Demo-Zuordnungen wurden nicht für den Browserlauf verändert.
+- „Zur Akte“ führte aus dem global geöffneten Erstgespräch zunächst zum Verlauf. Nach Korrektur und erneutem Build führte der Button zur richtigen Akte. Bei 390 × 844 Pixeln wurden Kundenfilter, Detaildialog und Rückweg geprüft. Die gemessenen Breiten zeigten keinen horizontalen Überlauf. Die breite Ansicht wurde ebenfalls verwendet.
+- Keine persönliche Abnahme, kein neues reguläres Docker-Deployment, kein Azure-Test. Die Listenfilterung erfolgt teilweise im Backend-Speicher. Vor größeren Datenmengen sollten SQL-Filter, eine eigene Zählabfrage und eine Seitennavigation geprüft werden. Der Folgetermin löst weder einen Kalendereintrag noch eine Aufgabe aus.
+
+**Nächster Schritt.** Persönliche Abnahmen dokumentieren und den Datenbedarf für 008.1 mit Artur und Marius klären.
+
 ## 15.12.2026 – Auftrag 007 · Interaktives digitales Erstgespräch
 
 **Persönliche Abnahme am 15.12.2026.** Artur hat Auftrag 007 auf Basis von `adba6cf` mit 15/15 bestandenen Prüfungen abgenommen. Er bestätigte jeweils fünf Prüfungen zur Gesprächsführung, zu Inhalten und Berechnungen sowie zu Präsentation und Abschluss. Dazu gehörten natives Vollbild im normalen Browser und das erneute Öffnen schreibgeschützter Abschlüsse. Er nannte keine Verbesserungswünsche. **Marius’ persönliche Abnahme steht weiterhin aus.**
