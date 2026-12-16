@@ -454,3 +454,31 @@ answers = released_answers(first) if first else {}
 **Aktuelle Prüfungen.** 43/43 Backend-Tests in 22,00 Sekunden und 18/18 Frontend-Tests bestanden. Lint und Build erfolgreich. Keine neue persönliche Abnahme, kein Docker-, Browser- oder Azure-Test.
 
 **Ausarbeitung und nächste Schritte.** Am Beispiel einer Aufgabe nach Beraterwechsel lässt sich erklären, warum getrennt entwickelte Module dieselben Zugriffsregeln benötigen. Vertragsfelder, Aufgabenrechte und Migrationsreihenfolge abstimmen. Marius’ Abnahmen für 005, 006, 006.1, 007 und 008 bleiben offen.
+
+## 16.12.2026 – 008.1 · Versicherungsspiegel und interaktiver Versicherungsoptimierer
+
+**Auftrag und Ausgangslage.** Artur konkretisierte im eingefügten Auftrag 008.1 den bisherigen Platzhalter in der Akte. Ausgehend von `02d28be` sollen Bestand, fachliche Bewertung, vorgeschlagene Änderungen und tatsächliche Umsetzung im Ergebnisgespräch unterscheidbar sein. Ausschließlich auf `feature/versicherungsspiegel` gearbeitet.
+
+**Ergebnis und Entscheidungen.** Die Kundenakte und die Folgeberatung verwenden dieselbe Komponente. Fünf zusätzliche Tabellen verbinden Verträge, Leistungen, Konzepte, Versionen und Maßnahmen. Jede Speicherung bewahrt eine neue Vergleichsversion. Vertragsrevisionen und Konzeptrevisionen verhindern stilles Überschreiben. Der Kunde sieht ausgewählte Angaben in der Vollbildansicht und zwei PDFs. Private Notizen sind autorbezogen. Nur freigegebene Schlussstände werden für Nachfolger sichtbar.
+
+**Rechenbeispiel und Code.** `backend/insurance_math.py` verwendet `change = None if None in (old, new) else new - old`. So bleibt eine unbekannte Differenz offen. Bei den fiktiven Beispielen stehen 72 € jährlicher Ersparnis 24 € Mehrkosten für besseren Fahrradschutz gegenüber. Die Differenz von 48 € bleibt von 25 € Einmalkosten getrennt. Das eignet sich für die Präsentation von Preis und Leistungsqualität.
+
+**Probleme und Lösungen.** Für große Konzepte das Anfragelimit nur im Versicherungsmodul auf 1 MiB gesetzt. Eine Lint-Warnung durch einen unnötigen Export behoben. Bei der ersten Sichtprüfung war eine Leistungstabelle auf der Folgeseite vom Vertrag getrennt. Vertragsblöcke gruppiert und erneut gerendert. Poppler meldete fehlende Anzeigeschriften, die geprüften deutschen Beispieltexte und Eurozeichen waren lesbar.
+
+**Prüfungen.** 50/50 Backend-Tests mit isolierten Datenbanken in 25,72 Sekunden, 22/22 Frontend-Tests, Lint, Build und beide Compose-Konfigurationen erfolgreich. Zwei erfolgreiche Edge-Durchläufe gegen die Docker-Demo mit jeweils neuer fiktiver Akte. PDF-Text und gerenderte Seiten, Vollbild, Spartenfilter, Beitragsänderung und Zugriff aus dem Ergebnisgespräch geprüft. Kein neuer regulärer Containerstart, Azure-Test oder persönlicher Abnahmenachweis.
+
+**Dateien.** Backend unter `backend/` mit `insurance.py`, `insurance_math.py`, `insurance_pdf.py`, `app.py`, `auth.py`, `requirements.txt`, `Dockerfile`, `.dockerignore` und Tests `test_auth.py`, `test_database.py`, `test_insurance.py`. Frontend unter `frontend/src/` mit `Customers.jsx`, `History.jsx`, `Insurance.jsx`, `InsuranceForms.jsx`, `InsuranceView.jsx`, `insuranceData.js` und `insurance.css`. Unter `frontend/tests/` die Dateien `insurance.test.js` und `insurance_demo.py`. Dokumentation in README.md, PROJECT.md, ROADMAP.md, CHANGELOG.md, PROJEKTTAGEBUCH.md, [Abnahmeplan](ABNAHME-008.1.md), [Bericht](berichte/008.1/Artur.md) und [Abstimmungsvorlage](berichte/008.1/Abstimmung-009.md).
+
+**Nachweise und nächste Schritte.** Artur stellte die fachlichen Anforderungen. Codex analysierte den Bestand, implementierte die Module, erstellte fiktive Beispiele, führte die Prüfungen durch und dokumentierte die Ergebnisse. Kein bestätigter Beitrag von Marius zu 008.1. Für die Ausarbeitung sind die unveränderlichen Vergleichsstände und die Trennung von Entscheidung und Umsetzung relevant. Abnahmen beider Personen, Rückmeldung zu 009, fachliche Bestätigung der Berechnungsannahmen und Freigabe zur Veröffentlichung stehen aus.
+
+## 16.12.2026 – Nachtrag zu 008.1 · Persönliche Abnahme und Abschlussprüfung
+
+**Quelle und Auftrag.** Artur bestätigte im Abschlussauftrag die vollständige persönliche Abnahme des Versicherungsspiegels ohne Verbesserungswünsche. Der zuvor offene Stand wird damit für Artur aktualisiert. Für Versicherungsbestand meldete er 5/5, Optimierung 7/7, Präsentation und PDF 4/4 sowie Sicherheit und Historisierung 2/2. Das ergibt 18/18, zusammen mit den 53 früheren Prüfungen 71.
+
+**Abgleich und wissenschaftliche Bedeutung.** Die Rückmeldung enthält keine nummerierten Einzelergebnisse. Im [Prüfplan](ABNAHME-008.1.md) betreffen mehrere Schritte mehr als einen Bereich. Die thematische Zuordnung ist deshalb als Abgleich gekennzeichnet. Beispielsweise prüft `backend/tests/test_insurance.py` mit `assert write(a,path+"/2",dict(PLAN,revision=1),"PATCH").status_code == 409` einen überholten Stand. Das belegt den technischen Schutz und zählt nicht als eigene persönliche Bestätigung des Zwei-Fenster-Ablaufs. Für die Präsentation lassen sich so automatisierter Nachweis und fachliche Abnahme getrennt erklären.
+
+**Aktuelle Wiederholung durch Codex.** 50/50 Backend-Tests mit isolierten Datenbanken in 27,03 Sekunden, 22/22 Frontend-Tests, Lint, Build und beide Compose-Konfigurationen erfolgreich. Der zusätzliche Edge-Test mit einer neuen fiktiven Akte in der laufenden Docker-Demo bestand einschließlich PDF-Download, Vollbild und Ergebnisgespräch. Kein neuer Containerstart, keine neue visuelle PDF-Prüfung, kein Azure-Test.
+
+**Organisation, Dateien und KI-Einsatz.** Codex verglich Git- und Prüfstand, dokumentierte die Abnahme in ABNAHME-008.1.md, berichte/008.1/Artur.md, PROJECT.md, README.md, ROADMAP.md, CHANGELOG.md und PROJEKTTAGEBUCH.md und bereitete die Veröffentlichung vor. Keine neue Funktion beim Abschluss. Ausgangsstand von `main` und `feature/versicherungsspiegel` war `02d28be`. Kein weiterer veröffentlichter Entwicklungsbranch sichtbar. Freigabe ausschließlich für Commit und Push auf den Feature-Branch und einen Pull Request gegen `main` ohne Merge.
+
+**Offen.** Marius’ persönliche Abnahmen und die tatsächliche Abstimmung zu 009 bleiben ausstehend. Vor Integration insbesondere Übergaberechte, doppelte Aufgaben, Kennzahlen, Modellregistrierung, Docker-Dateilisten und Kundennavigation gemeinsam prüfen.

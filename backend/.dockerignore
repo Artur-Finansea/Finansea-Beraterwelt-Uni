@@ -5,4 +5,7 @@
 !customers.py
 !meetings.py
 !history.py
+!insurance.py
+!insurance_math.py
+!insurance_pdf.py
 !local_demo.py

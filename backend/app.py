@@ -15,14 +15,17 @@ if __package__:
     from .customers import migrate_customers, register_customers
     from .meetings import register_meetings
     from .history import register_history
+    from . import insurance
 else:
     from auth import register_auth
     from customers import migrate_customers, register_customers
     from meetings import register_meetings
     from history import register_history
+    import insurance
 
 
 db = SQLAlchemy()
+insurance_tables = insurance.models(db)
 
 
 @event.listens_for(Engine, "connect")
@@ -344,6 +347,7 @@ def create_app(test_config=None):
     register_customers(app, db, User, Customer, AdvisorChange, required)
     register_meetings(app, db, Customer, Consultation, FirstMeeting, required)
     register_history(app, db, Customer, Consultation, FirstMeeting, Advice, Addendum, required)
+    insurance.register_insurance(app, db, Customer, required, insurance_tables)
 
     @app.route("/")
     def home():

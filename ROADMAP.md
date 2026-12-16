@@ -1,12 +1,12 @@
 # Entwicklungsstand und nächste Schritte
 
-Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)](ABNAHME-007.md) und [008 (16/16)](ABNAHME-008.md) persönlich abgenommen. Insgesamt sind 53 manuelle Prüfungen bestanden. **Marius’ Abnahmen für alle fünf Aufträge stehen aus.** 43 Backend- und 18 Frontend-Tests bestanden. · [Entwicklungsbericht](ENTWICKLUNGSBERICHT.md)
+Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)](ABNAHME-007.md), [008 (16/16)](ABNAHME-008.md) und [008.1 (18/18)](ABNAHME-008.1.md) persönlich abgenommen. Insgesamt sind 71 manuelle Prüfungen bestanden. **Marius’ Abnahmen für alle sechs Aufträge stehen aus.** Bis [008](ENTWICKLUNGSBERICHT.md) bestanden 43 Backend- und 18 Frontend-Tests. Der [Feature-Stand 008.1](berichte/008.1/Artur.md) besteht 50 Backend- und 22 Frontend-Tests.
 
 **Auftrag 004 ist akzeptiert.** Compose-Start, Browseranzeige und SQLite-Persistenz sind lokal geprüft. Der zusätzliche Start aus einem frischen GitHub-Klon mit separatem Port und Volume war erfolgreich.
 
 | Bereich | Vorhanden | Offen |
 | --- | --- | --- |
-| Backend und Datenbank | Flask, Status-, Konto- und Kunden-API, zehn reguläre Tabellen einschließlich advice und consultation_addenda, additive Migration | Migrationen bei künftigen Änderungen und Datenbankwechsel |
+| Backend und Datenbank | Flask, Status-, Konto- und Kunden-API, zehn reguläre Tabellen aus 008 und fünf zusätzliche Tabellen für 008.1 | Migrationen bei künftigen Änderungen und Datenbankwechsel |
 | Lokaler Schnelllogin | Drei Demo-Konten auf Port 8081, eigenes Volume mit zusätzlicher Zuordnungstabelle, Browser- und Negativtests | Abnahme von 006.1 durch Marius. Für Azure ausschließlich das reguläre Buildziel verwenden |
 | Zugang | Anmeldung, Abmeldung, CSRF, Sitzungswiderruf, Rollenprüfung, Demo-CLI und Kontoverwaltung | Wiederherstellung des letzten Admin-Zugangs und HTTPS-Betrieb planen |
 | Dashboard | Live-Status, aktive Kunden und alle sichtbaren Gespräche | Offene Aufgaben zählen |
@@ -17,7 +17,7 @@ Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)]
 
 ## Parallele Entwicklung ab 16.12.2026
 
-Artur beginnt mit 008.1, Marius parallel mit 009. Pro Auftrag einen Feature-Branch und je Person einen [Bericht](berichte/VORLAGE.md) führen. Gemeinsame Schnittstellen vorab abstimmen, fachliche Konflikte gemeinsam lösen und ausschließlich über geprüfte Pull Requests nach `main` integrieren. Keine Force-Pushes. Details und geplante API-Pfade stehen in der [Zusammenarbeit](ZUSAMMENARBEIT.md).
+Artur hat 008.1 abgenommen. Marius verantwortet parallel 009. Pro Auftrag einen Feature-Branch und je Person einen [Bericht](berichte/VORLAGE.md) führen. Gemeinsame Schnittstellen vorab abstimmen, fachliche Konflikte gemeinsam lösen und ausschließlich über geprüfte Pull Requests nach `main` integrieren. Keine Force-Pushes. Details und geplante API-Pfade stehen in der [Zusammenarbeit](ZUSAMMENARBEIT.md).
 
 | Verantwortung | Aufträge | Nächste Abstimmung |
 | --- | --- | --- |
@@ -33,13 +33,13 @@ Artur beginnt mit 008.1, Marius parallel mit 009. Pro Auftrag einen Feature-Bran
 | 008.2 | Vergleichsrechner für Altersvorsorge nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse mit freigegebenen Recheneingaben und getrennten Szenarien |
 | 008.3 | Beratungsdokumentation mit PDF-Ausgabe | Gesprächs-ID, Abschlussstand, Freigaben und Nachträge |
 
-Artur bestätigte die Anforderungen in Auftrag 008. Alle drei Werkzeuge sind offen.
+008.1 ist auf `feature/versicherungsspiegel` lokal implementiert. [Bericht](berichte/008.1/Artur.md) mit 50/50 Backend- und 22/22 Frontend-Tests. [Persönliche Abnahme](ABNAHME-008.1.md) durch Marius, [Abstimmung zu 009](berichte/008.1/Abstimmung-009.md) und Integration per Pull Request sind offen. 008.2 und 008.3 folgen getrennt.
 
 ## Empfohlene Reihenfolge
 
 1. **Marius’ Abnahmen nachholen.** 005 regulär prüfen und für 006 und 006.1 die [Prüfschritte](README.md) mit den drei Demo-Konten durchgehen. Ergebnisse je Auftrag im Tagebuch festhalten.
 2. **007 durch Marius prüfen lassen.** [Abnahmeprotokoll](ABNAHME-007.md) um seine Ergebnisse ergänzen. Für spätere Gesprächsarten die vorläufige Regel bestätigen oder anpassen.
-3. **008 durch Marius prüfen lassen.** Das Zwei-Fenster-Szenario ist technisch getestet, von Artur nicht ausdrücklich persönlich abgenommen. Für 008.1 die Vertragsfelder und Zugriffsrechte festlegen.
+3. **008 durch Marius prüfen lassen.** Das Zwei-Fenster-Szenario ist technisch getestet, von Artur nicht ausdrücklich persönlich abgenommen. Marius prüft anschließend 008.1 anhand des Abnahmeplans.
 4. **Aufgaben und Kennzahlen verbinden.** Aufgaben mit und ohne Kunde testen. Dashboard nach Anlage, Archivierung und Erledigung auf korrekte Zählung prüfen.
 5. **Abgabe und Onlinebetrieb vorbereiten.** Vollständigen Ablauf aus frischem Checkout testen und Startanleitung aktualisieren. Azure-Speicher, Konfiguration, HTTPS und Anbindung von `beraterwelt.finansea.de` planen. Änderungen an der produktiven Homepage bleiben außerhalb dieses Projekts.
 
@@ -48,4 +48,4 @@ Artur bestätigte die Anforderungen in Auftrag 008. Alle drei Werkzeuge sind off
 Das [Projekttagebuch](PROJEKTTAGEBUCH.md) nach jedem abgeschlossenen Auftrag gemäß [AGENTS.md](AGENTS.md) am Dateiende fortführen. Für die Ausarbeitung insbesondere technische Entscheidungen und nachgewiesene Beiträge auswerten.
 
 - Die npm-Dateien im Hauptordner sind über `.gitignore` ausgeschlossen. Bereinigung erst nach Zustimmung, anschließend Frontend erneut prüfen.
-- Die 18 Frontend-Tests um automatisierte Browserabläufe ergänzen. Für Azure HTTPS, Schlüsselverwaltung, vertrauenswürdige Proxys und die Absicherung paralleler Admin-Änderungen bei Datenbankwechsel prüfen. Die SQLite-spezifische Nummernbildung und Suchfunktion bei einem Datenbankwechsel ersetzen.
+- Weitere automatisierte Browserabläufe nach dem Beispiel von 008.1 ergänzen. Für Azure HTTPS, Schlüsselverwaltung, vertrauenswürdige Proxys und die Absicherung paralleler Admin-Änderungen bei Datenbankwechsel prüfen. Die SQLite-spezifische Nummernbildung und Suchfunktion bei einem Datenbankwechsel ersetzen.

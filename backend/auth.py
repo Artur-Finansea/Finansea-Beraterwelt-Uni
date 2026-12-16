@@ -72,6 +72,8 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
             return error("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.", 403)
         if request.blueprint in {"meetings", "history"}:
             request.max_content_length = 65536
+        if request.blueprint == "insurance":
+            request.max_content_length = 1024 * 1024
         g.data = request.get_json(silent=True)
         if not isinstance(g.data, dict):
             return error("JSON-Objekt erwartet.")

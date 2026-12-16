@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir instance && chown finansea:finansea instance
 
 COPY app.py auth.py customers.py meetings.py history.py ./
+COPY insurance.py insurance_math.py insurance_pdf.py ./
 USER finansea
 CMD ["sh", "-c", "flask --app app init-db && exec gunicorn --bind 0.0.0.0:8000 app:app"]
 
