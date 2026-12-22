@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 19.12.2026 · 008.2a · Lokal, unveröffentlicht
+
+Eigenständiger Python-Rechenkern für Monats- und Jahresstände, Kosten, Honorare, reale Kaufkraft, Kundenrendite und bestätigungspflichtige [Vergleichshinweise](berichte/008.2a/Artur.md). Alle 20 Referenzfälle mit 21 Tests und 51 zusätzliche Prüfungen bestanden. Keine Änderung an Versicherungsspiegel, Aufgaben, Dashboard oder Webanwendung.
+
 ## 16.12.2026 – Parallele Zusammenarbeit
 
 - [Zuständigkeiten und Ablauf](ZUSAMMENARBEIT.md) für 008.1 bis 010 vereinbart. Schnittstellenvorschläge und gemeinsame Prüfstellen dokumentiert.
@@ -95,3 +99,11 @@ Einziger zum Prüfzeitpunkt veröffentlichter Commit [f3f7c37](https://github.co
 - SQLite und Flask-SQLAlchemy mit Nutzern, Kunden, Gesprächen und Aufgaben eingerichtet. Tabelleninitialisierung und vier Backend-Tests hinzugefügt.
 - React-Dashboard mit Bootstrap, Statusabfrage, drei statischen Kennzahlen und Vite-Proxy hinzugefügt.
 - Lokale Startanleitung, Abhängigkeiten, Lint-Konfiguration und Git-Ausschlüsse aufgenommen.
+
+## 22.12.2026 · 008.2b im Rechenkern-Worktree
+
+Geführte Produktspalten, Vorschau, bestätigungspflichtige Unterschiede, Übernahme mit Rückgängig, private Vorlagen, revisionsweise Speicherung und Kundenansicht ergänzt. Additive Tabellen für Vergleichsstände und Vorlagen. Demo-Port konfigurierbar, Standard 8081. Lokaler [Prüfbericht](berichte/008.2b/Artur.md).
+
+22.12.2026 · 008.2b · Laufzeit und weitere Dauern auf Jahre mit optionalen Restmonaten umgestellt. Bestehende Monatswerte bleiben erhalten.
+
+22.12.2026 · Artur beendete die gemeinsame Prüfrunde 008.2a/b mit positiver Gesamtrückmeldung. Einzelbestätigungen für Schritte 1–11 und Jahresangaben dokumentiert.

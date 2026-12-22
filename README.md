@@ -227,3 +227,21 @@ Der Startbefehl ergänzt zwei Tabellen über `init-db`. Bei lokaler Entwicklung 
 Artur hat 008 am 16.12.2026 mit 16/16 bestandenen Prüfungen abgenommen. Marius’ Abnahme steht aus. Die Versionskonfliktbehandlung ist technisch geprüft und von Artur nicht ausdrücklich persönlich bestätigt.
 
 [Persönliches Prüfprotokoll 008](ABNAHME-008.md) · [Technische Übergabe](ENTWICKLUNGSBERICHT.md) · [Weitere Werkzeuge](ROADMAP.md)
+
+## Lokale Vorführung von 008.2b
+
+Im Worktree von feature/altersvorsorge-rechenkern unter PowerShell mit freiem Port 8092 starten. Das eigene Compose-Projekt trennt Container, Netzwerk und Volume von anderen Demos.
+
+```powershell
+$env:DEMO_PORT = '8092'
+docker compose -p finansea-0082b -f docker-compose.demo.yml up --build -d --wait
+docker compose -p finansea-0082b -f docker-compose.demo.yml exec -T backend flask --app app demo-customers
+```
+
+[Lokale Demo](http://127.0.0.1:8092) → Artur → Kunden → Paul Beispiel → Akte öffnen → Finanzanalyse → Beispiel laden. Die Eingaben bleiben bis „Speichern“ eine Vorschau. Die Browserprüfungen verwendeten Lina Beispiel. Dort können mehrere technische Testentwürfe stehen. Ausschließlich fiktive Daten verwenden.
+
+```powershell
+docker compose -p finansea-0082b -f docker-compose.demo.yml stop
+```
+
+Der Stopp erhält die Daten. Mit demselben Befehl und `start` anstelle von `stop` lassen sich die vorhandenen Container wieder starten. Ohne DEMO_PORT nutzt die Standarddemo Port 8081. Der reguläre Start bleibt `docker compose up --build` ohne Demodatei.

@@ -15,11 +15,13 @@ if __package__:
     from .customers import migrate_customers, register_customers
     from .meetings import register_meetings
     from .history import register_history
+    from .scenarios import register_scenarios
 else:
     from auth import register_auth
     from customers import migrate_customers, register_customers
     from meetings import register_meetings
     from history import register_history
+    from scenarios import register_scenarios
 
 
 db = SQLAlchemy()
@@ -269,6 +271,25 @@ class Task(db.Model):
     )
 
 
+class ScenarioRevision(db.Model):
+    __tablename__ = "scenario_revisions"
+    __table_args__ = (db.UniqueConstraint("group_id", "version"),)
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.String(32), nullable=False)
+    version = db.Column(db.Integer, nullable=False)
+    customer_id = db.Column(db.ForeignKey("customers.id"), nullable=False, index=True)
+    author_id = db.Column(db.ForeignKey("users.id"), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+    payload = db.Column(db.JSON, nullable=False)
+
+
+class ProductTemplate(db.Model):
+    __tablename__ = "product_templates"
+    id = db.Column(db.Integer, primary_key=True)
+    owner_id = db.Column(db.ForeignKey("users.id"), nullable=False, index=True)
+    fields = db.Column(db.JSON, nullable=False)
+
+
 class LoginSession(db.Model):
     __tablename__ = "login_sessions"
     digest = db.Column(db.String(64), primary_key=True)
@@ -342,6 +363,7 @@ def create_app(test_config=None):
     if app.config["DEMO_MODE"]:
         prepare_demo = register_demo(app, db, User, start_session)
     register_customers(app, db, User, Customer, AdvisorChange, required)
+    register_scenarios(app, db, Customer, ScenarioRevision, ProductTemplate, required)
     register_meetings(app, db, Customer, Consultation, FirstMeeting, required)
     register_history(app, db, Customer, Consultation, FirstMeeting, Advice, Addendum, required)
 

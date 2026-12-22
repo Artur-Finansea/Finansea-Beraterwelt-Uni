@@ -71,7 +71,11 @@ Geplante Beratungen und Entwürfe können gespeichert und fortgesetzt werden. Ab
 | 008.2 Altersvorsorgevergleich nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse | Zulässige Ausgangswerte für eigenständige Vergleiche übernehmen und Berechnungsstände zuordnen |
 | 008.3 Beratungsdokumentation mit PDF-Ausgabe | Beratungsdokumentation | Freigegebene Gesprächsstände und zulässige Nachträge für eine nachvollziehbare Ausgabe auswählen |
 
-Diese drei Werkzeuge und der Bereich Aufgaben sind als geplant gekennzeichnet. Artur hat [008](ABNAHME-008.md) am 16.12.2026 persönlich abgenommen. Marius’ Abnahme bleibt offen.
+Der Altersvorsorgevergleich ist in der Finanzanalyse erreichbar. Der Versicherungsspiegel liegt auf einem eigenen Branch. PDF-Beratungsdokumentation und Aufgabenverwaltung bleiben separate Aufträge. Artur hat [008](ABNAHME-008.md) am 16.12.2026 persönlich abgenommen. Marius’ Abnahme bleibt offen.
+
+### 008.2a · Finanzmathematischer Rechenkern
+
+Der eigenständige Python-Kern vergleicht synthetische Zahlungspläne, interne Kosten und externe Honorare. Ein Monatsprotokoll erklärt Ablaufkapital vor Steuern, reale Kaufkraft, Kundenaufwand und geldgewichtete Jahresrendite. Unterschiede bei Sparraten, Zahlungszeitpunkten, Aufwand und Marktannahmen verlangen eine bewusste Bestätigung. Unbekannte Angaben bleiben sichtbar. 008.2b bindet den Kern an die Kundenakte an. Die Verknüpfung mit einer freigegebenen Konzeptversion des Versicherungsspiegels bleibt offen. [Modell und Grenzen](berichte/008.2a/Artur.md)
 
 ## Technischer Rahmen
 
@@ -85,3 +89,9 @@ Diese drei Werkzeuge und der Bereich Aufgaben sind als geplant gekennzeichnet. A
 Artur hat 005, 006, 006.1, [007](ABNAHME-007.md) und [008](ABNAHME-008.md) mit insgesamt 53 bestandenen manuellen Prüfungen abgenommen. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).
+
+## 008.2b · Geführter Altersvorsorgevergleich
+
+Die Kundenakte verbindet sechs geführte Schritte mit zwei bis fünf Produktspalten. Berechnung ausschließlich im Python-Modell 008.2a-1. Getrennte Konten für Vertrag und externen Aufwand, Pflicht zur Begründung abweichender Vergleichsgrundlagen, private Tarifvorlagen, versionierte Entwürfe und schreibgeschützte Abschlüsse. Kundenansicht nach expliziter Freigabe mit begrenzten Daten. [Details und Grenzen](berichte/008.2b/Artur.md)
+
+Dauern im Vorsorgevergleich werden in Jahren mit optionalen Restmonaten erfasst. Monatsgenaue Zahlungspläne und die gespeicherten Zeiteinheiten bleiben erhalten.

@@ -1,5 +1,11 @@
 # Entwicklungsstand und nächste Schritte
 
+## 19.12.2026 · 008.2a im separaten Worktree
+
+Artur hat die Modellvorgaben für den eigenständigen Rechenkern freigegeben. [Modell 008.2a-1](berichte/008.2a/Artur.md) lokal implementiert, [72 Kernprüfungen](berichte/008.2a/Referenzfaelle.md) bestanden. Auf der Basis von `origin/main` bestanden insgesamt 115 Backend- und 18 Frontend-Tests. Oberfläche, API und Datenhaltung folgten mit 008.2b. Die gemeinsame Prüfrunde ist im Eintrag vom 22.12. dokumentiert. 008.1 läuft unabhängig über PR #1. Vor einer späteren Integration die gemeinsamen Dokumentationsänderungen abgleichen.
+
+## Gemeinsamer Ausgangsstand
+
 Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)](ABNAHME-007.md) und [008 (16/16)](ABNAHME-008.md) persönlich abgenommen. Insgesamt sind 53 manuelle Prüfungen bestanden. **Marius’ Abnahmen für alle fünf Aufträge stehen aus.** 43 Backend- und 18 Frontend-Tests bestanden. · [Entwicklungsbericht](ENTWICKLUNGSBERICHT.md)
 
 **Auftrag 004 ist akzeptiert.** Compose-Start, Browseranzeige und SQLite-Persistenz sind lokal geprüft. Der zusätzliche Start aus einem frischen GitHub-Klon mit separatem Port und Volume war erfolgreich.
@@ -17,7 +23,7 @@ Stand 16.12.2026 · Artur hat 005 (7/7), 006 (10/10), 006.1 (5/5), [007 (15/15)]
 
 ## Parallele Entwicklung ab 16.12.2026
 
-Artur beginnt mit 008.1, Marius parallel mit 009. Pro Auftrag einen Feature-Branch und je Person einen [Bericht](berichte/VORLAGE.md) führen. Gemeinsame Schnittstellen vorab abstimmen, fachliche Konflikte gemeinsam lösen und ausschließlich über geprüfte Pull Requests nach `main` integrieren. Keine Force-Pushes. Details und geplante API-Pfade stehen in der [Zusammenarbeit](ZUSAMMENARBEIT.md).
+Artur verantwortet 008.1 bis 008.3, Marius parallel 009 und 010. Pro Auftrag einen Feature-Branch und je Person einen [Bericht](berichte/VORLAGE.md) führen. Gemeinsame Schnittstellen vorab abstimmen, fachliche Konflikte gemeinsam lösen und ausschließlich über geprüfte Pull Requests nach `main` integrieren. Keine Force-Pushes. Details und geplante API-Pfade stehen in der [Zusammenarbeit](ZUSAMMENARBEIT.md).
 
 | Verantwortung | Aufträge | Nächste Abstimmung |
 | --- | --- | --- |
@@ -33,7 +39,7 @@ Artur beginnt mit 008.1, Marius parallel mit 009. Pro Auftrag einen Feature-Bran
 | 008.2 | Vergleichsrechner für Altersvorsorge nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse mit freigegebenen Recheneingaben und getrennten Szenarien |
 | 008.3 | Beratungsdokumentation mit PDF-Ausgabe | Gesprächs-ID, Abschlussstand, Freigaben und Nachträge |
 
-Artur bestätigte die Anforderungen in Auftrag 008. Alle drei Werkzeuge sind offen.
+Artur bestätigte die Anforderungen in Auftrag 008. 008.1 liegt separat in PR #1. 008.2a und 008.2b sind lokal umgesetzt. 008.2c und 008.3 stehen aus.
 
 ## Empfohlene Reihenfolge
 
@@ -48,4 +54,10 @@ Artur bestätigte die Anforderungen in Auftrag 008. Alle drei Werkzeuge sind off
 Das [Projekttagebuch](PROJEKTTAGEBUCH.md) nach jedem abgeschlossenen Auftrag gemäß [AGENTS.md](AGENTS.md) am Dateiende fortführen. Für die Ausarbeitung insbesondere technische Entscheidungen und nachgewiesene Beiträge auswerten.
 
 - Die npm-Dateien im Hauptordner sind über `.gitignore` ausgeschlossen. Bereinigung erst nach Zustimmung, anschließend Frontend erneut prüfen.
-- Die 18 Frontend-Tests um automatisierte Browserabläufe ergänzen. Für Azure HTTPS, Schlüsselverwaltung, vertrauenswürdige Proxys und die Absicherung paralleler Admin-Änderungen bei Datenbankwechsel prüfen. Die SQLite-spezifische Nummernbildung und Suchfunktion bei einem Datenbankwechsel ersetzen.
+- Die 24 Frontend-Tests dieses Branches um automatisierte Browserabläufe ergänzen. Für Azure HTTPS, Schlüsselverwaltung, vertrauenswürdige Proxys und die Absicherung paralleler Admin-Änderungen bei Datenbankwechsel prüfen. Die SQLite-spezifische Nummernbildung und Suchfunktion bei einem Datenbankwechsel ersetzen.
+
+## 22.12.2026 · 008.2b lokal umgesetzt
+
+Variante C integriert 008.2a in die Finanzanalyse. [Technische Prüfung](berichte/008.2b/Artur.md) erfolgreich. Artur beendete die gemeinsame Prüfrunde mit positiver Gesamtrückmeldung. Schritte 1 bis 11 und die Jahresangaben wurden einzeln bestätigt. Für Schritt 12 liegt keine gesonderte Durchführungsbestätigung vor. Nächste Schritte sind Review, gemeinsame Abstimmung der Konzeptversion mit 008.1 und separat 008.2c für Diagramme und PDF. Commit und Push stehen unter Freigabevorbehalt.
+
+22.12.2026 · 008.2b · Prüfrunde beendet. Die persönliche Abnahme durch Marius bleibt offen.
