@@ -72,6 +72,7 @@ def test_init_db_creates_all_tables_and_enables_foreign_keys(app):
         "consultations", "customers", "tasks", "users", "login_sessions", "login_failures", "advisor_changes", "first_meetings",
         "advice", "consultation_addenda",
         "insurance_contracts", "insurance_benefits", "insurance_plans", "insurance_versions", "insurance_measures",
+        "scenario_revisions", "product_templates",
     }
     assert foreign_keys_enabled == 1
 

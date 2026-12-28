@@ -27,6 +27,7 @@ def test_upgrade_from_four_tables_preserves_existing_account():
             "login_sessions", "login_failures", "advisor_changes", "first_meetings",
             "advice", "consultation_addenda",
             "insurance_contracts", "insurance_benefits", "insurance_plans", "insurance_versions", "insurance_measures",
+            "scenario_revisions", "product_templates",
         }
     assert login(legacy.test_client(), password=password).status_code == 200
 

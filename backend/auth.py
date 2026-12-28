@@ -70,7 +70,7 @@ def register_auth(app, db, User, LoginSession, LoginFailure):
         token = request.headers.get("X-CSRF-Token", "")
         if not token or not token.isascii() or not secrets.compare_digest(token, session.get("csrf", "")):
             return error("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.", 403)
-        if request.blueprint in {"meetings", "history"}:
+        if request.blueprint in {"meetings", "history", "scenarios"}:
             request.max_content_length = 65536
         if request.blueprint == "insurance":
             request.max_content_length = 1024 * 1024

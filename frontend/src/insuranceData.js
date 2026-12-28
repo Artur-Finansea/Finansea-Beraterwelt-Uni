@@ -59,3 +59,11 @@ export function demoPlan(contracts) {
                 features:[{label:'Fahrraddiebstahl',value:'2.500 €',rating:'Verbesserung'}]},
         ]}
 }
+
+export function contractCount(count) {
+    return count + (count === 1 ? ' Vertrag' : ' Verträge')
+}
+
+export function contractDetails(...parts) {
+    return parts.map(part => String(part ?? '').trim()).filter(Boolean).join(' · ')
+}

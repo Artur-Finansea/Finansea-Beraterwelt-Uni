@@ -1,0 +1,4 @@
+# Gleiche Paketdateien im Docker-Build unter Windows und Linux
+/backend/requirements.txt text eol=lf
+/frontend/package.json text eol=lf
+/frontend/package-lock.json text eol=lf

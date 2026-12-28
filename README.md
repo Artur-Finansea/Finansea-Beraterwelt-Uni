@@ -230,7 +230,7 @@ Artur hat 008 am 16.12.2026 mit 16/16 bestandenen Prüfungen abgenommen. Marius�
 
 ## Versicherungsspiegel ausprobieren · 008.1
 
-Im Projektstamm die lokale Demo mit vorhandenen Daten neu bauen. Der Start ergänzt fünf Tabellen. Keine Volumes löschen.
+Im Projektstamm die lokale Demo auf dem Standardport neu bauen. Der integrierte Start ergänzt alle fehlenden Tabellen. Keine Volumes löschen.
 
 ```powershell
 docker compose -p finansea-local-demo -f docker-compose.demo.yml up --build -d --wait
@@ -252,3 +252,21 @@ Bei lokaler Entwicklung ohne Container die aktualisierten Backend-Abhängigkeite
 Artur hat 008.1 am 16.12.2026 mit 18/18 Prüfungen abgenommen. Marius’ Abnahme steht aus.
 
 [Abnahme 008.1](ABNAHME-008.1.md) · [Entwicklungsbericht von Artur](berichte/008.1/Artur.md)
+
+## Gemeinsame Demo 008.4 und separater regulärer Start
+
+[Persönliche Abnahme](ABNAHME-008.4.md) · 10/10 durch Artur. Bei einem Eintrag zeigt der Spiegel „1 Vertrag“, ab zwei „Verträge“. Fehlende Tarifangaben und Vertragsnummern hinterlassen keine leeren Trennzeichen.
+
+PowerShell im Integrations-Worktree mit freien Ports 8082 und 8083. Die beiden Projekte besitzen getrennte Netzwerke und Volumes. Standardports ohne Variablen sind 8080 und 8081.
+
+~~~powershell
+$env:FRONTEND_PORT = "8082"
+docker compose -p finansea-0084-reg -f docker-compose.yml up --build -d --wait
+$env:DEMO_PORT = "8083"
+docker compose -p finansea-0084-demo -f docker-compose.demo.yml up --build -d --wait
+docker compose -p finansea-0084-demo -f docker-compose.demo.yml exec -T backend flask --app app demo-customers
+~~~
+
+[Regulärer Login](http://localhost:8082) · [Demo](http://localhost:8083) → Artur → Kunden → Paul Beispiel → Akte öffnen. Unter **Finanzanalyse** das Beispiel laden. Unter **Versicherungsverträge** das Demobeispiel in einer leeren Akte anlegen. Nur fiktive Daten verwenden. Das Laden des Versicherungsbeispiels speichert Verträge und Konzept sofort. Die Finanzanalyse speichert erst nach Klick auf Speichern.
+
+Zum Beenden pro Projekt den passenden Befehl mit `stop` anstelle von `up --build -d --wait` ausführen, zum Fortsetzen mit `start`. Die Variablen gelten für die aktuelle PowerShell. Für Standardports eine neue Sitzung öffnen. [Prüfanleitung](berichte/008.4/Artur.md).

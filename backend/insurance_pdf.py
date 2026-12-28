@@ -83,7 +83,9 @@ def render(view):
             story.append(p(f"Zahlbetrag: {eur(c['premium'] or None)} · {c['frequency']} · Beginn: {c['start'] or 'offen'}", 9))
             story.append(p("Prüfung: " + c["review"] + "   |   Quelle: " + (c["source"] or "offen"), 9))
         if a:
-            story.append(p(f"SOLL   {a['action']} · {a['company']} {a['tariff']} · {eur(row['after'])} jährlich", bold=True))
+            product = " ".join(filter(None, [a["company"], a["tariff"]]))
+            label = " · ".join(filter(None, [a["action"], product]))
+            story.append(p(f"SOLL   {label} · {eur(row['after'])} jährlich", bold=True))
             story.append(p(f"Entscheidung: {a['decision']}   |   Annahme durch Versicherer: {a['acceptance']}"))
             story.append(p(f"Umsetzung: {a.get('implemented') or 'nicht bestätigt'}   |   Differenz pro Jahr: {eur(row['delta'])}"))
             for k, label in [("start","Beginn"), ("reason","Begründung"), ("advantages","Vorteile"),

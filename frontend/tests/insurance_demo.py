@@ -1,4 +1,5 @@
 """Optionaler Browserlauf im lokalen Demo-Projekt. Legt eine neue fiktive Akte an."""
+import os
 from pathlib import Path
 from tempfile import mkdtemp
 from playwright.sync_api import sync_playwright, expect
@@ -8,7 +9,8 @@ from pypdf import PdfReader
 def check(page, folder):
     page.set_default_timeout(7000)
     page.on("dialog", lambda d: d.accept())
-    page.goto("http://127.0.0.1:8081/")
+    port = int(os.environ.get("DEMO_PORT", "8081"))
+    page.goto(f"http://127.0.0.1:{port}/")
     page.get_by_text("Schnelllogin – Demo-Modus").wait_for()
 
     def click(name):

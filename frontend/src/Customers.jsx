@@ -3,6 +3,7 @@ import { api } from './api'
 import { MeetingList } from './Meeting'
 import History from './History'
 import Insurance from './Insurance'
+import Retirement from './Retirement.jsx'
 
 const groups = [
     ['Person', [
@@ -83,6 +84,7 @@ export function CustomerTable({ rows, open }) {
     </div>
 }
 
+const planned = new Set(['Beratungsdokumentation', 'Aufgaben'])
 const sections = ['Übersicht','Stammdaten','Beratungshistorie','Versicherungsverträge','Finanzanalyse','Beratungsdokumentation','Aufgaben']
 
 function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }) {
@@ -102,15 +104,15 @@ function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }
                     </button>
                 </div>
             </div>
-            <nav aria-label="Kundenakte" className="file-tabs">{sections.map((name,i)=>
+            <nav aria-label="Kundenakte" className="file-tabs">{sections.map(name=>
                 <button key={name} aria-current={section===name?'page':undefined} onClick={()=>change(name)}>
-                    {name}{i>3 && <small>In Planung</small>}</button>)}</nav>
+                    {name}{planned.has(name) && <small>In Planung</small>}</button>)}</nav>
             {section==='Übersicht' && <div className="spread">
                 <div>{row.email || 'Keine E-Mail hinterlegt'} · {row.mobile || row.phone || 'Keine Rufnummer'}</div>
                 <button className="btn btn-primary" onClick={()=>change('Beratungshistorie')}>
                     {row.is_archived?'Verlauf ansehen':'Zur Kundenberatung →'}</button>
             </div>}
-            {sections.indexOf(section)>3 && <p className="mb-0">{section} · In Planung</p>}
+            {planned.has(section) && <p className="mb-0">{section} · In Planung</p>}
             {section==='Stammdaten' && <><div className="row mt-4">
                 {groups.map(([title, fields]) => <section className="col-lg-4" key={title}>
                     <h2 className="h5">{title}</h2>
@@ -123,6 +125,7 @@ function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }
             <small>Erstellt am {formatTime(row.created_at)} · Zuletzt geändert am {formatTime(row.updated_at)}</small></>}
         </article>
         {section==='Übersicht' && <MeetingList customer={row} open={openMeeting} failed={failed}/>}
+        {section==='Finanzanalyse' && <Retirement key={row.id} customer={row} failed={failed}/>}
         {section==='Beratungshistorie' && <History customer={row} {...{openMeeting,signOut}}/>}
         {section==='Versicherungsverträge' && <Insurance key={row.id} cid={row.id}/>}
     </>

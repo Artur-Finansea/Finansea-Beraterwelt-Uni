@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## 28.12.2026 · Persönliche Abnahme 008.4
+
+Artur bestätigte [10/10 Schritte](ABNAHME-008.4.md), insgesamt 92. Marius’ Abnahmen sind offen. Einzahl und Mehrzahl sowie Trennzeichen in Bestand, Konzept, Kundenansicht und Vergleichs-PDF korrigiert. 129/129 Backend- und 30/30 Frontend-Tests, Lint, Build, Migrationen, Docker und Browserläufe bestanden. Abschlusscommit noch offen.
+
+## 28.12.2026 · 008.4 · Lokale Systemintegration
+
+[Integrationsbericht](berichte/008.4/Artur.md) · Versicherungsspiegel und Finanzanalyse gemeinsam in der Kundenakte. 17 reguläre Tabellen, vier geprüfte Datenbankübergänge und zwei isolierte Compose-Projekte. Vor der Integrationsabnahme waren 82 Schritte bestätigt. Schritt 12 von 008.2a/b wurde nicht separat bestätigt. Marius’ Abnahmen sind offen.
+
+## 19.12.2026 · 008.2a · Lokal, unveröffentlicht
+
+Eigenständiger Python-Rechenkern für Monats- und Jahresstände, Kosten, Honorare, reale Kaufkraft, Kundenrendite und bestätigungspflichtige [Vergleichshinweise](berichte/008.2a/Artur.md). Alle 20 Referenzfälle mit 21 Tests und 51 zusätzliche Prüfungen bestanden. Keine Änderung an Versicherungsspiegel, Aufgaben, Dashboard oder Webanwendung.
+
 ## 16.12.2026 – Abnahme 008.1
 
 Artur bestätigte 18/18 Prüfungen ohne Verbesserungswünsche, insgesamt 71. [Abgleich mit dem Prüfplan](ABNAHME-008.1.md). Erneut 50/50 Backend- und 22/22 Frontend-Tests, Lint, Build, beide Compose-Konfigurationen und Demo-Browserlauf bestanden. Marius’ Abnahmen und Abstimmung zu 009 bleiben offen.
@@ -105,3 +117,11 @@ Einziger zum Prüfzeitpunkt veröffentlichter Commit [f3f7c37](https://github.co
 - SQLite und Flask-SQLAlchemy mit Nutzern, Kunden, Gesprächen und Aufgaben eingerichtet. Tabelleninitialisierung und vier Backend-Tests hinzugefügt.
 - React-Dashboard mit Bootstrap, Statusabfrage, drei statischen Kennzahlen und Vite-Proxy hinzugefügt.
 - Lokale Startanleitung, Abhängigkeiten, Lint-Konfiguration und Git-Ausschlüsse aufgenommen.
+
+## 22.12.2026 · 008.2b im Rechenkern-Worktree
+
+Geführte Produktspalten, Vorschau, bestätigungspflichtige Unterschiede, Übernahme mit Rückgängig, private Vorlagen, revisionsweise Speicherung und Kundenansicht ergänzt. Additive Tabellen für Vergleichsstände und Vorlagen. Demo-Port konfigurierbar, Standard 8081. Lokaler [Prüfbericht](berichte/008.2b/Artur.md).
+
+22.12.2026 · 008.2b · Laufzeit und weitere Dauern auf Jahre mit optionalen Restmonaten umgestellt. Bestehende Monatswerte bleiben erhalten.
+
+22.12.2026 · Artur beendete die gemeinsame Prüfrunde 008.2a/b mit positiver Gesamtrückmeldung. Einzelbestätigungen für Schritte 1–11 und Jahresangaben dokumentiert.

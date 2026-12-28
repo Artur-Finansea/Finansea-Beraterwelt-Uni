@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {createServer} from 'vite'
-import {basis,fields,standard,difference,illustration,savingsTransfer,demoContracts,demoPlan} from '../src/insuranceData.js'
+import {contractCount,contractDetails,basis,fields,standard,difference,illustration,savingsTransfer,demoContracts,demoPlan} from '../src/insuranceData.js'
 
 const vite=await createServer({server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'})
 const {ContractEditor,PlanEditor}=await vite.ssrLoadModule('/src/InsuranceForms.jsx')
@@ -60,4 +60,21 @@ test('Nur echte Ersparnis übertragbar, Beispiel mit Monatsende und Nullzins',()
     assert.ok(illustration(4,20,3).gain>0)
     assert.equal(illustration(4,0,3),null)
     assert.equal(illustration(4,20,''),null)
+})
+
+test('Vertragsanzahl verwendet nur für eins die Einzahl',()=>{
+    assert.equal(contractCount(0),'0 Verträge')
+    assert.equal(contractCount(1),'1 Vertrag')
+    assert.equal(contractCount(2),'2 Verträge')
+})
+
+test('Trennzeichen stehen nur zwischen vorhandenen Angaben',()=>{
+    assert.equal(contractDetails('Mustersee','Basis','42'),'Mustersee · Basis · 42')
+    assert.equal(contractDetails('Mustersee','  ','42'),'Mustersee · 42')
+    assert.equal(contractDetails('Mustersee',null,undefined),'Mustersee')
+    assert.equal(contractDetails('',null,'42'),'42')
+    assert.equal(contractDetails(null,'  '),'')
+    const proposal={...data.actions[0],start:''}
+    const output=html(Comparison,{view:{...view,rows:[{...view.rows[0],proposal}]},plan:true})
+    assert.match(output,/Jährlich<p>/)
 })

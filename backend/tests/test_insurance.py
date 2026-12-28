@@ -150,3 +150,14 @@ def test_additive_upgrade_008():
     with app.app_context():
         assert db.session.get(Customer,1).advisor.full_name == "Demo"
         assert len([t for t in inspect(db.engine).get_table_names() if t.startswith("insurance_")]) == 5
+
+
+def test_pdf_without_new_tariff(accounts):
+    _, client, _ = accounts
+    create(client)
+    write(client, ROOT, DATA)
+    keep = dict(action="Beibehalten", contract=1, decision="Offen", acceptance="Nicht erforderlich")
+    assert write(client, ROOT + "/plans", dict(PLAN, actions=[keep])).status_code == 201
+    pdf = client.get(URL + "/plans/1/1/pdf")
+    text = " ".join(PdfReader(BytesIO(pdf.data)).pages[0].extract_text().split())
+    assert "Beibehalten · 120,12" in text

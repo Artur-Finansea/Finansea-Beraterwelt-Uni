@@ -1,4 +1,4 @@
-import {fields,standard} from './insuranceData'
+import {contractDetails,fields,standard} from './insuranceData'
 
 export function Input({label,value='',set,choices,type='text',limit=150}) {
     const props={value:value??'',onChange:e=>set(e.target.value)}
@@ -125,7 +125,7 @@ export function PlanEditor({data,set,options,contracts}) {
         <p>Umsetzung nur nach Annahme bestätigen. Bestand anschließend separat aktualisieren.</p>
         <label><input type="checkbox" checked={!!data.shared} onChange={e=>set({...data,shared:e.target.checked})}/> Schlussstand für nachfolgende Berater freigeben</label>
         {data.actions.map((a,i)=><details className="ins-box" open key={i}>
-            <summary>{i+1} · {a.action} · {a.sector}</summary>
+            <summary>{contractDetails(i+1,a.action,a.sector)}</summary>
             <Action data={a} {...{options,contracts}} set={v=>update(data.actions.map((x,j)=>i===j?v:x))}/>
             <button className="btn btn-link text-danger" onClick={()=>update(data.actions.filter((_,j)=>i!==j))}>Maßnahme entfernen</button>
         </details>)}

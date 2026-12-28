@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {api} from './api'
-import {basis,standard,eur,demoContracts,demoPlan} from './insuranceData'
+import {contractCount,contractDetails,basis,standard,eur,demoContracts,demoPlan} from './insuranceData'
 import {Comparison,Presentation,Totals} from './InsuranceView'
 import {ContractEditor,PlanEditor} from './InsuranceForms'
 import './insurance.css'
@@ -122,7 +122,7 @@ export default function Insurance({cid}) {
         </fieldset>
     </section>
     return <section className="insurance panel">
-        <div className="spread"><div><p className="eyebrow">Versicherungsspiegel · {contracts.length} Verträge</p>
+        <div className="spread"><div><p className="eyebrow">Versicherungsspiegel · {contractCount(contracts.length)}</p>
             <h2>{saved?view.name:'Deine aktuelle Absicherung'}</h2></div>
             <div className="ins-buttons">
                 <button className="btn btn-primary" onClick={()=>show(true)}>Kundenansicht</button>
@@ -154,7 +154,7 @@ export default function Insurance({cid}) {
                 {!contracts.length && <p>Noch keine Verträge erfasst. Beginne mit „+ Vertrag“.</p>}
                 {contracts.map((c,i)=><div className="ins-box spread" key={c.id}>
                     <div><small>#{c.id} · {c.status} · {c.review}</small><h3 className="mt-1">{c.sector}</h3>
-                        {c.company} · {c.tariff} · {c.number}</div>
+                        {contractDetails(c.company,c.tariff,c.number)}</div>
                     <div><b>{eur(current.rows[i].monthly[0])} / Monat</b><br/>{eur(c.premium||null)} · {c.frequency}</div>
                     {!archived && <button className="btn btn-outline-secondary" onClick={()=>begin('contract',c)}>Vertrag bearbeiten</button>}
                 </div>)}

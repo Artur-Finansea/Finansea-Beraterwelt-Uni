@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {difference, eur, illustration, savingsTransfer} from './insuranceData'
+import {contractDetails, difference, eur, illustration, savingsTransfer} from './insuranceData'
 
 export function Totals({view,plan}) {
     return <div className="ins-totals">
@@ -59,7 +59,7 @@ export function Comparison({view,plan=true}) {
                 {c && <div>Heute · {c.status}<h4>{c.company} {c.tariff}</h4>
                     {eur(c.premium || null)} · {c.frequency} · {c.review}<br/><small>{c.source}</small></div>}
                 {a && <div>Vorschlag · {a.decision}<h4>{a.company} {a.tariff}</h4>
-                    {['Wechseln','Anpassen','Neu abschließen'].includes(a.action) && <>{eur(a.premium || null)} · {a.frequency} · {a.start}</>}
+                    {['Wechseln','Anpassen','Neu abschließen'].includes(a.action) && contractDetails(eur(a.premium || null),a.frequency,a.start)}
                     <p>Annahme durch Versicherer: {a.acceptance}<br/>Umsetzung: {a.implemented || 'nicht bestätigt'}</p><small>{a.source}</small></div>}
             </div>
             {differences.length>0 && <div className="table-responsive"><table className="table">

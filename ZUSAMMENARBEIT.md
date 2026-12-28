@@ -1,16 +1,16 @@
 # Parallele Entwicklung ab 16.12.2026
 
-Artur und Marius können 008.1 und 009 gleichzeitig beginnen. Beide bauen auf der veröffentlichten Beratungshistorie aus 008 auf. Die [Roadmap](ROADMAP.md) zeigt den Stand, [AGENTS.md](AGENTS.md) enthält die verbindlichen Regeln.
+008.4 ist lokal zusammengeführt und von Artur [persönlich abgenommen](ABNAHME-008.4.md). Marius’ Abnahmen sind offen. [Übergabe für Marius](berichte/008.4/UEBERGABE-MARIUS.md) vor 009 und 010 beachten. Die [Roadmap](ROADMAP.md) zeigt den Stand, [AGENTS.md](AGENTS.md) enthält die verbindlichen Regeln.
 
 | Auftrag | Verantwortung | Feature-Branch | Bericht im jeweiligen Branch |
 | --- | --- | --- | --- |
 | 008.1 Versicherungsspiegel | Artur | `feature/versicherungsspiegel` | `berichte/008.1/Artur.md` |
-| 008.2 Altersvorsorgevergleich | Artur | `feature/altersvorsorgevergleich` | `berichte/008.2/Artur.md` |
+| 008.2 Altersvorsorgevergleich | Artur | `feature/altersvorsorge-rechenkern` | `berichte/008.2a/Artur.md` und `berichte/008.2b/Artur.md` |
 | 008.3 Beratungsdokumentation mit PDF | Artur | `feature/beratungsdokumentation` | `berichte/008.3/Artur.md` |
 | 009 Aufgabenverwaltung | Marius | `feature/aufgabenverwaltung` | `berichte/009/Marius.md` |
 | 010 Dynamisches Dashboard | Marius | `feature/dashboard` | `berichte/010/Marius.md` |
 
-Die Branch-Namen ab 008.2 sind Vorschläge. Vorhandene Branches zuerst vergleichen. Finales Design, Sicherheit, Gesamttests und Azure bearbeiten beide gemeinsam, jeweils mit eigenem Bericht pro Person und einem Branch pro Auftrag.
+Die Branch-Namen für 008.3, 009 und 010 sind Vorschläge. Vorhandene Branches zuerst vergleichen. Finales Design, Sicherheit, Gesamttests und Azure bearbeiten beide gemeinsam, jeweils mit eigenem Bericht pro Person und einem Branch pro Auftrag.
 
 ## Vom Auftrag zum Pull Request
 
@@ -27,7 +27,7 @@ Die Branch-Namen ab 008.2 sind Vorschläge. Vorhandene Branches zuerst vergleich
 
 | Modul | Übergabe und Grenze |
 | --- | --- |
-| 008.1 | `/api/customers/{cid}/contracts` liefert Verträge der Akte mit eigener Vertrags-ID. Optionalen Gesprächsbezug auf dieselbe Akte prüfen. 008.2 referenziert Verträge über IDs. |
+| 008.1 | `/api/customers/{cid}/contracts` liefert Verträge der Akte mit eigener Vertrags-ID. Optionalen Gesprächsbezug auf dieselbe Akte prüfen. Eine Übernahme in 008.2 über freigegebene Versions-IDs ist noch abzustimmen. |
 | 008.2 | `/api/customers/{cid}/scenarios` hält Eingaben, Modellversion und Ergebnisse je Szenario getrennt. Nur freigegebene Werte übernehmen. Historische Abschlüsse unverändert lassen. |
 | 008.3 | `/api/customers/{cid}/history/{mid}/document` verwendet den Abschlussstand und ausdrücklich erlaubte Nachträge. Vor Ausgabe Rechte erneut prüfen. Eine Freigabe für die Präsentation allein genügt für PDF nicht. |
 | 009 | `/api/tasks` für Liste und Anlage, `/api/tasks/{id}` für Einzelaufgaben. Bestehendes Modell `Task` mit `title`, `due_date`, `priority`, `status`, `assigned_to` und optionaler `customer_id` nutzen. `created_by` aus der Sitzung ableiten. Artur übergibt aus der Kundenakte nur die Kunden-ID als Kontext. Marius verantwortet Formular und Speicherung. |
