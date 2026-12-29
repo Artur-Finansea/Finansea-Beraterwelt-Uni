@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from './api'
 import { MeetingList } from './Meeting'
 import History from './History'
+import Documentation from './Documentation'
 import Insurance from './Insurance'
 import Retirement from './Retirement.jsx'
 
@@ -84,10 +85,10 @@ export function CustomerTable({ rows, open }) {
     </div>
 }
 
-const planned = new Set(['Beratungsdokumentation', 'Aufgaben'])
+const planned = new Set(['Aufgaben'])
 const sections = ['Übersicht','Stammdaten','Beratungshistorie','Versicherungsverträge','Finanzanalyse','Beratungsdokumentation','Aufgaben']
 
-function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }) {
+function Details({ admin, row, edit, back, toggle, busy, openMeeting, failed, signOut }) {
     const [section, change] = useState('Übersicht')
     return <>
         <button className="btn btn-link px-0 mb-2" onClick={back} disabled={busy}>← Kundenübersicht</button>
@@ -104,7 +105,7 @@ function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }
                     </button>
                 </div>
             </div>
-            <nav aria-label="Kundenakte" className="file-tabs">{sections.map(name=>
+            <nav aria-label="Kundenakte" className="file-tabs">{sections.filter(name=>!admin||name!=='Beratungsdokumentation').map(name=>
                 <button key={name} aria-current={section===name?'page':undefined} onClick={()=>change(name)}>
                     {name}{planned.has(name) && <small>In Planung</small>}</button>)}</nav>
             {section==='Übersicht' && <div className="spread">
@@ -125,6 +126,7 @@ function Details({ row, edit, back, toggle, busy, openMeeting, failed, signOut }
             <small>Erstellt am {formatTime(row.created_at)} · Zuletzt geändert am {formatTime(row.updated_at)}</small></>}
         </article>
         {section==='Übersicht' && <MeetingList customer={row} open={openMeeting} failed={failed}/>}
+        {!admin&&section==='Beratungsdokumentation'&&<Documentation key={row.id} customer={row} failed={failed}/>}
         {section==='Finanzanalyse' && <Retirement key={row.id} customer={row} failed={failed}/>}
         {section==='Beratungshistorie' && <History customer={row} {...{openMeeting,signOut}}/>}
         {section==='Versicherungsverträge' && <Insurance key={row.id} cid={row.id}/>}
@@ -240,7 +242,7 @@ export default function Customers({ user, signOut, initial, openMeeting }) {
         {busy && <p role="status">Bitte warten …</p>}
         {editing ? <CustomerForm row={row || {}} {...{admin, advisors, busy}} submit={save}
             cancel={() => {clear(); setEditing(false)}}/> :
-            row ? <Details key={row.id} {...{row, busy, toggle, openMeeting, failed, signOut}} back={() => {clear(); setRows(null); setRow(null)}}
+            row ? <Details admin={admin} key={row.id} {...{row, busy, toggle, openMeeting, failed, signOut}} back={() => {clear(); setRows(null); setRow(null)}}
                 edit={() => {clear(); setEditing(true)}}/> : <>
                 <div className="d-flex justify-content-between gap-2 flex-wrap mb-4">
                     <h1>Kunden</h1>

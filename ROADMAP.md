@@ -1,5 +1,11 @@
 # Entwicklungsstand und nächste Schritte
 
+## 29.12.2026 · 008.3 · Veröffentlichung vorbereitet
+
+[Bericht](berichte/008.3/Artur.md) · [Persönliche Prüfung](ABNAHME-008.3.md). Grundlage ist der inzwischen auf GitHub veröffentlichte Stand b33d8c6 aus PR #3. Die weiter unten festgehaltene Veröffentlichungsvorbereitung ist historisch. Beratungsdokumentation, PDF und Korrekturversionen auf eigenem Branch lokal geprüft. 159 Backend-Tests, 41 Frontend-Tests, fünf Migrationen und vier Browserläufe bestanden. Artur bestätigte 4/4 Einzelprüfungen in Schritt 1 und 6/6 in Schritt 2. Zu Schritt 3 gab er eine positive Gesamtrückmeldung ohne Einzelbestätigungen. Keine Verbesserungswünsche. Projektweit sind 92 + 4 + 6 = **102** manuelle Einzelprüfungen bestätigt. Marius’ persönliche Prüfungen stehen aus. 008.2c bleibt offen, 008.2d wurde übersprungen.
+
+Nächste Schritte für 008.3 sind die separate Commit-Freigabe und vor der Integration die Abstimmung des Dokumentpfads und der zulässigen Gesprächsstände mit Marius. Die fünf lokalen Nachträge aus 008.2c/d separat abgleichen, insbesondere die drei gemeinsamen Dokumente. Bei weiterhin offenem PR #3 dessen Branch als Vergleichsbasis verwenden. Noch keine Veröffentlichung.
+
 ## 29.12.2026 · Gemeinsame Veröffentlichung von 008.2c und 008.2d vorbereitet
 
 Die [gemeinsame technische Prüfung](berichte/008.2d/Artur.md) ist abgeschlossen. Die frühere SVG-Warnung aus 008.2c wurde in 008.2d behoben. 008.4 ist auf dem Integrationsbranch veröffentlicht, [PR #2](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/pull/2) ist weiter offen. Den Vergleich gegen diesen Branch prüfen, solange die Integration auf main fehlt. Der lokale Branch `feature/altersvorsorge-praesentation` ist noch unveröffentlicht. Commit und Veröffentlichung warten auf Freigabe. 92 bestätigte Schritte, persönliche Prüfung von 008.2d übersprungen, 008.2c offen.

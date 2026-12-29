@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 29.12.2026 · 008.3 · Beratungsdokumentation lokal
+
+Vier Eingabeschritte, validierte Quellauswahl, PDF-Vorschau, schreibgeschützte Endfassung und verknüpfte Korrekturen ergänzt. Neue Tabelle `advice_documents`. Zugriff nur für zuständige Berater. 159 Backend- und 41 Frontend-Tests bestanden. [Prüfbericht](berichte/008.3/Artur.md). Artur bestätigte 4/4 Einzelprüfungen in Schritt 1 und 6/6 in Schritt 2. Zu Schritt 3 gab er eine positive Gesamtrückmeldung ohne Einzelbestätigungen. Keine Verbesserungswünsche. Projektweit sind 92 + 4 + 6 = **102** manuelle Einzelprüfungen bestätigt. Marius’ persönliche Prüfungen stehen aus. Die erneuten automatisierten Prüfungen einschließlich beider Docker-Starts mit separater Netzkonfiguration waren erfolgreich. Veröffentlichung vorbereitet.
+
 ## 29.12.2026 · 008.2c und 008.2d · Gemeinsame Prüfung vor dem Commit
 
 149 Backend- und 37 Frontend-Tests, vier Datenbankprüfungen, Lint, Build und drei Browserläufe bestanden. Docker-Start, Trennung der Betriebsarten und Persistenz geprüft. Artur hat 008.2d übersprungen, 008.2c ist persönlich offen. Der Gesamtstand bleibt bei 92 bestätigten Schritten. [Nachweise](berichte/008.2d/Artur.md)
