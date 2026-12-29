@@ -68,7 +68,9 @@ export function Warnings({data,products,open,locked}){
             const rate=list.find(n=>n.field==='rate')?.delta
             const paid=list.find(n=>n.field==='paid')?.delta
             const expense=list.find(n=>n.field==='expense')?.delta
-            const monthly=p.interval==='1'&&products[0].interval==='1'
+            const monthly=[p,products[0]].every(q=>q.mode==='Neu'&&q.interval==='1'&&q.duration===q.months&&
+                q.months===p.months&&q.timing===p.timing&&q.extras==='0'&&
+                [q.lump,q.dynamic].every(v=>Number(v?.replace(',','.'))===0))
             return <div key={i}>
                 <p className="my-1">{p.name} gegenüber {products[0].name} · {rate&&monthly&&<>Du zahlst {euros(rate.replace('-',''))} {rate.startsWith('-')?'weniger':'mehr'} im Monat. </>}
                 {paid&&<>Über {p.months===products[0].months?display('months',p.months):'die Laufzeiten'} sind das {euros(paid.replace('-',''))} {paid.startsWith('-')?'weniger':'zusätzliche'} Beiträge. </>}

@@ -1,4 +1,5 @@
 """Nur in der lokalen Integrationsdemo auf 8083. Erzeugt eine fiktive Akte."""
+import os
 from uuid import uuid4
 from playwright.sync_api import sync_playwright, expect
 
@@ -6,7 +7,8 @@ from playwright.sync_api import sync_playwright, expect
 def check(page):
     page.set_default_timeout(6000)
     page.on("dialog", lambda dialog: dialog.accept())
-    page.goto("http://127.0.0.1:8083/")
+    port = int(os.environ.get("DEMO_PORT", "8083"))
+    page.goto(f"http://127.0.0.1:{port}/")
     page.get_by_text("Schnelllogin – Demo-Modus").wait_for()
     name = "Testsee" + "".join(chr(97 + int(i, 16)) for i in uuid4().hex[:8])
     row = page.locator("tr").filter(has_text=name)

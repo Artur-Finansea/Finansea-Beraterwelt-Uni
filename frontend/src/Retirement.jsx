@@ -3,6 +3,9 @@ import {api} from './api'
 import {active,blank,display,euros,example,fields,groups,latestOnly,steps} from './retirement.js'
 import {Field,Results,Transfer,Warnings} from './RetirementParts'
 import './retirement.css'
+import {Simulation} from './VorsorgeSimulation'
+import {useReport} from './useReport'
+import {Overview,Presentation} from './VorsorgeReport'
 
 const demo=import.meta.env.VITE_LOCAL_DEMO==='true'
 const board=()=>[blank('Vertrag A'),blank('Vertrag B')]
@@ -72,6 +75,19 @@ function Editor({base,record,customer,close,read,failed}){
     const [busy,wait]=useState(false)
     const [templates,store]=useState([])
     const [publicData,present]=useState(null)
+    const [rates,setRates]=useState(['',''])
+    const [year,setYear]=useState(0)
+    const [page,setPage]=useState(0)
+    const [changeset,patch]=useState(null)
+    const [scope,setScope]=useState('all')
+    const [approval,approve]=useState(null)
+    function setChanges(next){
+        approve(null)
+        patch(next)
+        warn('')
+    }
+    const [subset,selectSubset]=useState(null)
+    const returnSection=useRef(null)
     const [alternative,choose]=useState(1)
     const [advanced,expand]=useState(false)
     const [retry,refresh]=useState(0)
@@ -79,14 +95,20 @@ function Editor({base,record,customer,close,read,failed}){
 
     const ticket=useRef(latestOnly())
     const narrow=useNarrow()
-    const ids=narrow?[0,Math.min(alternative,products.length-1)]:products.map((_,i)=>i)
+    const all=products.map((_,i)=>i)
+    const available=!customer.is_archived&&saved.own!==false
+    const ids=narrow?[0,Math.min(alternative,products.length-1)]:
+        step===5&&available&&subset?subset:all
     const locked=customer.is_archived||record.historical||saved.own===false||saved.data?.closed
     const ready=data?.status==='ok'
     const issues=data&&!ready&&data.status!=='confirmation_required'?data.notices:[]
     const payload={products,...proof}
     function fail(e){
         if([401,404].includes(e.status))failed(e)
-        else warn(e.message)
+        else {
+            if(e.status===409&&changeset)approve(null)
+            warn(e.message)
+        }
     }
     useEffect(()=>{
         const d=dialog.current
@@ -118,11 +140,17 @@ function Editor({base,record,customer,close,read,failed}){
         return ()=>{clearTimeout(timer);begin()}
     },[base,products,proof,dirty,locked,retry,needsPreview])
     function navigate(n){
+        if(changeset&&n!==5){
+            if(!window.confirm('Temporäre Vorschau verlassen und zum Ausgangsfall zurückkehren?'))return
+            setChanges(null)
+        }
         open('');go(n);expand(false)
         dialog.current.scrollTop=0
     }
     function edit(next,remember=false){
+        setChanges(null);setScope('all')
         ticket.current()
+        selectSubset(null)
         setUndo(remember?products:null)
         confirmInput(null);explain('');show(null);open('');warn('');mark(true);setProducts(next)
     }
@@ -146,14 +174,42 @@ function Editor({base,record,customer,close,read,failed}){
         if(closed&&!window.confirm('Vergleich endgültig abschließen? Dieser Stand ist danach schreibgeschützt.'))return
         run(async()=>{
             const r=await api(base+(saved.id?'/'+saved.id:''),saved.id?'PUT':'POST',{...payload,revision:saved.revision,closed})
-            saveRow(r);show(r.data.status==='confirmation_required'&&data?.token?{...r.data,token:data.token}:r.data);mark(false);open('')
+            setProducts(r.data.products);saveRow({...r,own:true});show(r.data.status==='confirmation_required'&&data?.token?{...r.data,token:data.token}:r.data);mark(false);open('')
         })
     }
-    function customerView(){
-        if(!window.confirm('Produktnamen, Annahmen, Unterschiede und Kennzahlen für die Kundenansicht freigeben?'))return
+    const request={
+        ...(dirty?payload:{id:saved.id,revision:saved.revision,historical:!!record.historical,products}),
+        rates:rates.map(r=>r.trim()).filter(Boolean),selection:ids,
+        ...(changeset?{simulation:changeset,...approval}:{})
+    }
+    const canShare=available
+    const report=useReport(base,request,step===5&&ready&&canShare)
+    const outputReady=ready&&(step!==5||!!report.view)
+    const live=!!changeset
+    function restoreSection(){
+        if(returnSection.current==null)return
+        const target=dialog.current?.querySelector('#vr-'+returnSection.current)
+        target?.focus({preventScroll:true})
+        target?.scrollIntoView({block:'start'})
+        returnSection.current=null
+    }
+    function move(index){
+        setPage(index)
+        dialog.current.scrollTop=0
+    }
+    function leavePresentation(){
+        if(document.fullscreenElement)document.exitFullscreen()
+        returnSection.current=page
+        present(null)
+        go(5)
+    }
+    function customerView(index=0){
+        if(!outputReady)return
+        if(!window.confirm('Ausgewählte Produkte, Jahreswerte, Annahmen, bestätigte Unterschiede und Kennzahlen für die Kundenansicht freigeben?'))return
         run(async()=>{
-            const view=await api(base+'/present','POST',{...payload,release:true})
-            present(view);dialog.current.scrollTop=0
+            const view=await api(base+'/present','POST',{...request,release:true})
+            present(view)
+            move(index)
         })
     }
     function add(p){
@@ -176,43 +232,35 @@ function Editor({base,record,customer,close,read,failed}){
     const selection=products.length>2&&narrow&&<label>Alternative <select aria-label="Alternative" value={ids[1]} onChange={e=>choose(Number(e.target.value))}>
         {products.map((p,i)=>i>0&&<option key={i} value={i}>{label(p)}</option>)}</select></label>
     const brand=<span className="av-brand">finansea <span> / Vorsorge</span></span>
-    const visibleProducts=publicData?.products||products
-    const visibleResults=publicData?.results||data?.results
     const names=<div className="av-row av-names"><small>Produktvergleich</small>
-        {ids.map(i=><div key={i}><small>{i?'Alternative '+i:'Referenz'}</small><strong>{label(visibleProducts[i])}</strong>
-            <span>{ready?euros(visibleResults[i].closing):'—'} <small>vor Steuern</small>{ready&&<small> · Aufwand {euros(visibleResults[i].expense)}</small>}</span></div>)}</div>
+        {ids.map(i=><div key={i}><small>{i?'Alternative '+i:'Referenz'}</small><strong>{label(products[i])}</strong>
+            <span>{ready?euros(data.results[i].closing):'—'} <small>vor Steuern</small>{ready&&<small> · Aufwand {euros(data.results[i].expense)}</small>}</span></div>)}</div>
     useEffect(()=>{
         if(tool)dialog.current.querySelector('.av-tool')?.scrollIntoView({block:'center'})
     },[tool])
     const transfer=tool==='quick'||tool==='all'
     return <dialog ref={dialog} className="av av-dialog" aria-label="Altersvorsorgevergleich" style={grid}
-        onCancel={e=>{e.preventDefault();if(publicData){if(document.fullscreenElement)document.exitFullscreen();present(null)}else if(!busy&&leave())close()}}>
-        {publicData?<div className="av-wrap">
-            <div className="av-actions my-4">{brand}<button className="btn btn-light" onClick={()=>document.documentElement.requestFullscreen?.().catch(()=>window.alert("Vollbild ist in diesem Browser nicht verfügbar."))}>Vollbild</button>
-            <button className="btn btn-primary" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();present(null)}}>Zurück zur Beratung</button></div>
-            <h1>Deine Altersvorsorge im Vergleich</h1>{publicData.example&&<p>Fiktives Rechenbeispiel</p>}{selection}{names}
-            <Warnings data={{...publicData,status:'ok'}} products={publicData.products} locked/>
-            <Results data={publicData} ids={ids} customer/>
-        </div>:<fieldset disabled={busy}>
+        onCancel={e=>{e.preventDefault();if(publicData){if(document.fullscreenElement)document.exitFullscreen();else leavePresentation()}else if(!busy&&leave())close()}}>
+        {publicData?<Presentation view={publicData} {...{page,move,year,setYear}} leave={leavePresentation}/>:<fieldset disabled={busy}>
             <div className="av-top"><div className="av-wrap av-actions">{brand}
                 <button onClick={()=>{if(leave())close()}}>← Zur Akte</button>
                 <span>{locked?'Schreibgeschützt':dirty?'Ungespeicherte Änderungen':'Gespeichert'} {saved.revision&&'· V'+saved.revision}</span>
-                {!locked&&<button className="btn btn-primary" disabled={!dirty||!data} onClick={()=>save()}>Speichern</button>}
+                {!locked&&<button className="btn btn-primary" disabled={live||!dirty||!data} onClick={()=>save()}>Speichern</button>}
             </div></div>
             <div className="av-wrap">
                 <div className="av-actions av-title"><div className="me-auto"><small className="eyebrow">Finanzanalyse · {customer.customer_number}</small>
                     <h1>Altersvorsorgevergleich</h1></div>
-                    {demo&&!locked&&<button className="btn btn-light" onClick={()=>{if(replace(example()))navigate(1)}}>Beispiel laden</button>}
-                    {!locked&&<button className="btn btn-light" onClick={()=>open(tool==='all'?'':'all')}>Vergleich vereinheitlichen</button>}
-                    {undo&&!locked&&<button className="btn btn-light" onClick={()=>edit(undo)}>Rückgängig</button>}
-                    {!customer.is_archived&&saved.own!==false&&<button className="btn btn-primary" disabled={!ready} onClick={customerView}>Kundenansicht</button>}
+                    {demo&&!locked&&!live&&<button className="btn btn-light" onClick={()=>{if(replace(example()))navigate(1)}}>Beispiel laden</button>}
+                    {!locked&&!live&&<button className="btn btn-light" onClick={()=>open(tool==='all'?'':'all')}>Vergleich vereinheitlichen</button>}
+                    {undo&&!locked&&!live&&<button className="btn btn-light" onClick={()=>edit(undo)}>Rückgängig</button>}
+                    {!customer.is_archived&&saved.own!==false&&<button className="btn btn-primary" disabled={!outputReady} onClick={()=>customerView()}>Kundenansicht</button>}
                 </div>
-                {saved.revision>1&&<label>Ältere Stände <select value="" onChange={e=>{if(e.target.value&&leave())read(saved.id,e.target.value)}}>
+                {saved.revision>1&&!live&&<label>Ältere Stände <select value="" onChange={e=>{if(e.target.value&&leave())read(saved.id,e.target.value)}}>
                     <option value="">Version wählen</option>{Array.from({length:saved.revision-1},(_,i)=><option key={i} value={i+1}>Version {i+1}</option>)}</select></label>}
                 <nav aria-label="Vergleichsschritte">{steps.map((s,i)=><button key={s} aria-current={i===step?'step':undefined} onClick={()=>navigate(i)}>
-                    <b>{i+1}</b>{s}<small>{heading(i)}</small></button>)}</nav>
+                    <b>{i+1}</b>{s}<small>{live?(i===5?'Vorschau':'Ausgangsfall'):heading(i)}</small></button>)}</nav>
                 {error&&<p className="alert alert-danger" role="alert">{error} <button className="btn btn-light" onClick={()=>{warn('');refresh(retry+1)}}>Erneut prüfen</button></p>}
-                {selection}
+                {selection}{selection&&<small> · Referenz und eine von {products.length-1} Alternativen sichtbar</small>}
                 {products.some(p=>p.source==='Fiktives Beispiel')&&<small className="d-block mb-2">Fiktive Beispieldaten · keine realen Tarife</small>}
                 <div className="av-tool">{transfer&&<Transfer key={tool} products={products} quick={tool==='quick'} accept={next=>edit(next,true)} cancel={()=>open('')}/>}
                 {tool==='reason'&&<div className="av-box"><label>Kurze Begründung (intern)
@@ -220,7 +268,7 @@ function Editor({base,record,customer,close,read,failed}){
                     <button className="btn btn-primary ms-2" disabled={!reason.trim()||!data?.token} onClick={()=>{
                         ticket.current();confirmInput({token:data.token,reason});mark(true);show(null);navigate(5)
                     }}>Unterschiede bestätigen</button></div>}</div>
-                {names}
+                {(step!==5||!ready||!canShare)&&names}
                 {step===0&&<small className="d-block my-2">Nur fiktive Produkte. Modell für Fonds und ETF ohne Garantieberechnung. Unbekannte Beträge offen lassen, kostenfreie Positionen mit 0 angeben.</small>}
                 <fieldset disabled={locked}>
                 {step===0&&<>
@@ -253,15 +301,29 @@ function Editor({base,record,customer,close,read,failed}){
                 {step===2&&<button className="btn btn-light" onClick={()=>expand(!advanced)}>Erweiterte Kosten {advanced?'−':'+'}</button>}
                 </div>}
                 </fieldset>
-                {(step!==1||ids.every(i=>products[i].mode==='Bestand'))&&<Warnings {...{products,data,open,locked}}/>}
-                {!publicData&&data?.reason&&<small>Interne Begründung · {data.reason}</small>}
+                {!live&&(step!==1||ids.every(i=>products[i].mode==='Bestand'))&&<Warnings {...{products,data,open,locked}}/>}
+                {!live&&!publicData&&data?.reason&&<small>Interne Begründung · {data.reason}</small>}
                 {issues.length>0&&<details className="av-box" open={step===5}><summary>{issues.length} Angaben prüfen</summary>
                     {issues.map((n,j)=><div key={j}>{label(products[n.index])} · {fields[n.field]?.[0]||n.field} · {n.effect}</div>)}</details>}
-                {step===5&&<Results data={data} ids={ids}/>}
+                {step===5&&ready&&canShare&&!narrow&&products.length>2&&<div className="vr-picker">
+                    <strong>Auswahl für Übersicht, Präsentation und PDF</strong>
+                    {products.map((p,i)=><label key={i}><input type="checkbox" checked={ids.includes(i)}
+                        disabled={!i||(ids.length===2&&ids.includes(i))}
+                        onChange={e=>selectSubset(all.filter(j=>j===i?e.target.checked:ids.includes(j)))}/>
+                        {'ABCDE'[i]} · {p.name}{!i?' (Referenz)':''}</label>)}
+                    <button className="btn btn-light" onClick={()=>selectSubset(null)}>Alle zeigen</button>
+                </div>}
+                {step===5&&ready&&canShare&&<>
+                    <Simulation {...{products,scope,setScope,setChanges,approve}} changes={changeset} issue={report.issue}
+                        view={report.view} baseline={data.results}/>
+                    <Overview {...{base,request,rates,setRates,year,setYear,fail,restoreSection,report,live}} start={customerView}/>
+                </>}
+                {step===5&&!live&&(ready&&canShare?<details className="av-box"><summary>Alle Kennzahlen und monatliche Buchungen</summary>
+                    <Results data={data} ids={ids}/></details>:<Results data={data} ids={ids}/>)}
                 <div className="av-actions my-4"><button className="btn btn-light" disabled={!step} onClick={()=>navigate(step-1)}>Zurück</button>
-                    <span className="me-auto" role="status">{data?status[data.status]:'Vorschau wird aktualisiert …'}</span>
+                    <span className="me-auto" role="status">{live?'Temporäre Simulation':data?status[data.status]:'Vorschau wird aktualisiert …'}</span>
                     {step<5?<button className="btn btn-primary" onClick={()=>navigate(step+1)}>Weiter →</button>:
-                    !locked&&<button className="btn btn-primary" disabled={!ready} onClick={()=>save(true)}>Vergleich abschließen</button>}
+                    !locked&&<button className="btn btn-primary" disabled={live||!ready} onClick={()=>save(true)}>Vergleich abschließen</button>}
                 </div>
             </div>
         </fieldset>}
