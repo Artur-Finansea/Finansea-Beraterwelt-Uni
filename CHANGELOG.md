@@ -1,5 +1,23 @@
 # Änderungsprotokoll
 
+## 29.12.2026 · 008.2c und 008.2d · Gemeinsame Prüfung vor dem Commit
+
+149 Backend- und 37 Frontend-Tests, vier Datenbankprüfungen, Lint, Build und drei Browserläufe bestanden. Docker-Start, Trennung der Betriebsarten und Persistenz geprüft. Artur hat 008.2d übersprungen, 008.2c ist persönlich offen. Der Gesamtstand bleibt bei 92 bestätigten Schritten. [Nachweise](berichte/008.2d/Artur.md)
+
+## 29.12.2026 · 008.2d · Abnahmestatus
+
+Artur überspringt die persönliche Abnahme von 008.2d. Die Prüfrunde endet ohne Wertung. Die bisherigen technischen Ergebnisse bleiben bestehen.
+
+## 28.12.2026 · 008.2d · Interaktive Beratung
+
+Temporäre Vorschau für Rendite, Inflation, Sparrate und Laufzeit, Gegenrechnung ohne interne Abzüge und Erklärung des entgangenen Ertrags ergänzt. Übersicht, Kundenansicht und PDF teilen dieselben Ergebnisse. Diagrammbeschriftungen, mobile Achse und PDF-Seitenaufteilung verbessert. 149 Backend- und 37 Frontend-Tests bestanden. [Bericht und Grenzen](berichte/008.2d/Artur.md). Abnahme offen.
+
+## 28.12.2026 · 008.2c · Lokaler Feature-Branch
+
+Ergebnisübersicht, geführte Präsentation, temporäre Renditeszenarien und mehrseitigen PDF-Export ergänzt. [Technischer Bericht](berichte/008.2c/Artur.md). 140 Backend-, 33 Frontend-Tests und Kontrollfälle A bis D bestanden. Persönliche Prüfung steht aus.
+
+Tests, Lint, Build, vier Migrationen, Compose und 40 PDF-Seiten erneut geprüft. React-Warnung zur Diagrammbeschriftung im Bericht vermerkt. Keine Änderung der Anwendungslogik.
+
 ## 28.12.2026 · Persönliche Abnahme 008.4
 
 Artur bestätigte [10/10 Schritte](ABNAHME-008.4.md), insgesamt 92. Marius’ Abnahmen sind offen. Einzahl und Mehrzahl sowie Trennzeichen in Bestand, Konzept, Kundenansicht und Vergleichs-PDF korrigiert. 129/129 Backend- und 30/30 Frontend-Tests, Lint, Build, Migrationen, Docker und Browserläufe bestanden. Abschlusscommit noch offen.

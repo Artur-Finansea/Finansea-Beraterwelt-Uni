@@ -111,6 +111,7 @@ def check():
                 baseline = {k: v[0] for k, v in after.items()}
             assert baseline == {k: v[0] for k, v in after.items()}
             print(kind, len(before), "-> 17, preserved rows", sum(len(v[1]) for v in before.values()))
+    expected |= {"POST /api/customers/<int:cid>/scenarios/" + path for path in ("report", "pdf")}
     assert expected == routes, expected ^ routes
     print(len(routes), "API method/path pairs,", sum(map(len, baseline.values())), "foreign keys")
 

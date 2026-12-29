@@ -270,3 +270,49 @@ docker compose -p finansea-0084-demo -f docker-compose.demo.yml exec -T backend 
 [Regulärer Login](http://localhost:8082) · [Demo](http://localhost:8083) → Artur → Kunden → Paul Beispiel → Akte öffnen. Unter **Finanzanalyse** das Beispiel laden. Unter **Versicherungsverträge** das Demobeispiel in einer leeren Akte anlegen. Nur fiktive Daten verwenden. Das Laden des Versicherungsbeispiels speichert Verträge und Konzept sofort. Die Finanzanalyse speichert erst nach Klick auf Speichern.
 
 Zum Beenden pro Projekt den passenden Befehl mit `stop` anstelle von `up --build -d --wait` ausführen, zum Fortsetzen mit `start`. Die Variablen gelten für die aktuelle PowerShell. Für Standardports eine neue Sitzung öffnen. [Prüfanleitung](berichte/008.4/Artur.md).
+
+## 008.2c · Lokale Vorführung
+
+PowerShell im Worktree von `feature/altersvorsorge-praesentation`, freie Ports 8093 und 8094 vorausgesetzt. Nur fiktive Daten im lokalen Demo-Projekt verwenden.
+
+```powershell
+$env:DEMO_PORT = '8093'
+docker compose -p finansea-0082c-demo -f docker-compose.demo.yml up --build -d --wait
+docker compose -p finansea-0082c-demo -f docker-compose.demo.yml exec -T backend flask --app app demo-customers
+```
+
+[Demo](http://127.0.0.1:8093) → Artur → Kunden → Paul Beispiel → Akte öffnen → Finanzanalyse. In der vorbereiteten Demo den Vergleich öffnen. Bei einem neuen Volume über „Beispiel laden“ starten. Für unterschiedliche Beiträge die Hinweise lesen und eine begründete Bestätigung erfassen oder die Beiträge angleichen. Im Ergebnis sind „Präsentieren“ und die PDF-Vorschau verfügbar. Vor der Ausgabe die Varianten und die optionalen Szenarien prüfen. Die Zusatzrenditen werden nicht gespeichert.
+
+Separater regulärer Kontrollstart und Stoppen ohne Volumenverlust
+
+```powershell
+$env:FRONTEND_PORT = '8094'
+docker compose -p finansea-0082c-reg -f docker-compose.yml up --build -d --wait
+docker compose -p finansea-0082c-reg -f docker-compose.yml stop
+docker compose -p finansea-0082c-demo -f docker-compose.demo.yml stop
+```
+
+In einer frischen Shell bleiben die Standardports 8080 und 8081 erhalten. [Bericht und Prüfungen](berichte/008.2c/Artur.md)
+
+## 008.2d · Interaktiver Vergleich
+
+Im Worktree von `feature/altersvorsorge-praesentation` in PowerShell starten. Für diese Vorführung sind ein eigener Projektname, ein leeres oder bereits zu dieser Demo gehörendes Volume und der freie lokale Port 8095 vorgesehen.
+
+```powershell
+$env:DEMO_PORT = '8095'
+docker compose -p finansea-0082d-demo -f docker-compose.demo.yml up --build -d --wait
+docker compose -p finansea-0082d-demo -f docker-compose.demo.yml exec -T backend flask --app app demo-customers
+```
+
+[Lokale Demo](http://127.0.0.1:8095/) → Artur → Kunden → Paul Beispiel → Akte öffnen → Finanzanalyse → Vertrag A · Vertrag B. Für den Fall C zahlt jeder Vertrag 100 € monatlich über 30 Jahre. Nur B hat 2 % Beta. Die Schnellwahl **6 % simulieren** berechnet D für die angezeigte Auswahl. **Kosten präsentieren** öffnet nach Freigabe den dritten Schritt. **Zurück zur Beratung** und **Zurücksetzen** führen zu C. Die Eingaben unter „Weitere Marktentwicklung“ sind zwei optionale Zusatzrechnungen, unabhängig von den Reglern.
+
+Bei einem frischen Volume erzeugt der CLI-Befehl ausschließlich die fiktiven Akten. Um C erstmals anzulegen, in der Finanzanalyse „Beispiel laden“ wählen, im Sparverhalten B auf 100 € ändern, unter Kosten „Beta 2“ auf 2 setzen, Ergebnis prüfen und speichern. Die Projektdaten in 008.2c bleiben separat.
+
+Nur diese Demo anhalten und später wieder starten, jeweils im selben Worktree.
+
+```powershell
+docker compose -p finansea-0082d-demo -f docker-compose.demo.yml stop
+docker compose -p finansea-0082d-demo -f docker-compose.demo.yml start
+```
+
+[Prüfanleitung](ABNAHME-008.2d.md) · [Entwicklungsbericht](berichte/008.2d/Artur.md)

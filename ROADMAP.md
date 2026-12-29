@@ -1,5 +1,21 @@
 # Entwicklungsstand und nächste Schritte
 
+## 29.12.2026 · Gemeinsame Veröffentlichung von 008.2c und 008.2d vorbereitet
+
+Die [gemeinsame technische Prüfung](berichte/008.2d/Artur.md) ist abgeschlossen. Die frühere SVG-Warnung aus 008.2c wurde in 008.2d behoben. 008.4 ist auf dem Integrationsbranch veröffentlicht, [PR #2](https://github.com/Artur-Finansea/Finansea-Beraterwelt-Uni/pull/2) ist weiter offen. Den Vergleich gegen diesen Branch prüfen, solange die Integration auf main fehlt. Der lokale Branch `feature/altersvorsorge-praesentation` ist noch unveröffentlicht. Commit und Veröffentlichung warten auf Freigabe. 92 bestätigte Schritte, persönliche Prüfung von 008.2d übersprungen, 008.2c offen.
+
+Für den Vortrag am 21.01.2027 sind acht Minuten pro Person vorgesehen. Die Ausarbeitung umfasst 5–10 Seiten je Person mit eindeutiger Autorenschaft je Kapitel. Vor Abgabe der vollständigen ZIP am 28.02.2027 bis 23:59 Uhr den Start nach Entpacken mit `docker compose up --build` prüfen.
+
+## 29.12.2026 · 008.2d · Technisch geprüft, persönliche Abnahme übersprungen
+
+[Bericht](berichte/008.2d/Artur.md) · 149 Backend- und 37 Frontend-Tests bestanden. Live-Simulation, Kostenwirkung, Präsentation und PDF auf dem uncommittierten 008.2c-Stand geprüft. Artur überspringt die [persönliche Prüfung von 008.2d](ABNAHME-008.2d.md). Die Prüfung von 008.2c und die Abnahmen von Marius bleiben offen. Weiterhin 92 bestätigte Schritte. Steuer-, Renten- und Tarifdatenbankfunktionen bleiben späteren Aufträgen vorbehalten. Keine Veröffentlichung.
+
+## 28.12.2026 · 008.2c · Lokal umgesetzt
+
+[Bericht](berichte/008.2c/Artur.md) · 140 Backend- und 33 Frontend-Tests bestanden. [Schrittweise Abnahme](ABNAHME-008.2c.md) offen. 92 bestätigte Schritte unverändert. PR #2 ist offen, keine Veröffentlichung von 008.2c.
+
+Technische Nachprüfung bestanden. Vor Veröffentlichung die React-Warnung zu den SVG-Datenpunkten prüfen. Für die persönliche Abnahme steht der gespeicherte Vergleich A/B in Paul Beispiels Demo-Akte bereit.
+
 ## 28.12.2026 · 008.4 · Lokale Systemintegration
 
 [Integrationsbericht](berichte/008.4/Artur.md) · Versicherungsspiegel und Finanzanalyse gemeinsam in der Kundenakte. 17 reguläre Tabellen, vier geprüfte Datenbankübergänge und zwei isolierte Compose-Projekte. Artur hat [008.4 mit 10/10 abgenommen](ABNAHME-008.4.md), insgesamt 92 Schritte. Schritt 12 von 008.2a/b ist nicht separat bestätigt. Vertragsanzahl und Trennzeichen korrigiert, 129 Backend- und 30 Frontend-Tests bestanden. Commit und Veröffentlichung stehen aus. Marius’ Abnahmen sind offen.
@@ -43,11 +59,11 @@ Artur hat 008.1 persönlich abgenommen. Artur verantwortet 008.1 bis 008.3, Mari
 | 008.2 | Vergleichsrechner für Altersvorsorge nach funktionalem Vorbild von Honorarkonzept | Finanzanalyse mit freigegebenen Recheneingaben und getrennten Szenarien |
 | 008.3 | Beratungsdokumentation mit PDF-Ausgabe | Gesprächs-ID, Abschlussstand, Freigaben und Nachträge |
 
-008.1 (PR #1) und 008.2a/b sind lokal integriert. Offen bleiben [Abstimmung zu 009](berichte/008.1/Abstimmung-009.md), Review, Freigabe und Pull Request für die gemeinsame Integration. 008.2c und 008.3 stehen aus.
+008.1 und 008.2a/b stehen gemeinsam in PR #2 zur Prüfung. Offen bleiben [Abstimmung zu 009](berichte/008.1/Abstimmung-009.md), Review und Merge-Freigabe. 008.2c wird lokal geprüft. 008.3 steht aus.
 
 ## Empfohlene Reihenfolge
 
-Erst nach separater Freigabe den lokalen Merge abschließen und die Veröffentlichung abstimmen.
+PR #2 gemeinsam prüfen. Die Veröffentlichung von 008.2c separat abstimmen.
 
 1. **Marius’ Abnahmen nachholen.** 005 regulär prüfen und für 006 und 006.1 die [Prüfschritte](README.md) mit den drei Demo-Konten durchgehen. Ergebnisse je Auftrag im Tagebuch festhalten.
 2. **007 durch Marius prüfen lassen.** [Abnahmeprotokoll](ABNAHME-007.md) um seine Ergebnisse ergänzen. Für spätere Gesprächsarten die vorläufige Regel bestätigen oder anpassen.

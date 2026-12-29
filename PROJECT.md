@@ -92,6 +92,8 @@ Der eigenständige Python-Kern vergleicht synthetische Zahlungspläne, interne K
 
 ## Abnahme
 
+**Stand 29.12.2026.** [008.2c](ABNAHME-008.2c.md) bleibt für Artur offen. Die [persönliche Prüfung von 008.2d](ABNAHME-008.2d.md) hat Artur übersprungen. Für beide Aufträge kommen keine persönlich bestätigten Schritte hinzu.
+
 Artur hat 005, 006, 006.1, [007](ABNAHME-007.md), [008](ABNAHME-008.md) und [008.1](ABNAHME-008.1.md) mit 71 bestandenen manuellen Prüfungen abgenommen. Mit den elf bestätigten Schritten von 008.2a/b und den [zehn von 008.4](ABNAHME-008.4.md) sind es 92. Die Vertragsanzeige verwendet Einzahl und Mehrzahl und trennt nur vorhandene Angaben. Marius’ persönliche Abnahmen stehen aus. Das [Projekttagebuch](PROJEKTTAGEBUCH.md) enthält das Protokoll.
 
 Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktionieren. Mit fiktiven Konten sollen Anmeldung, Kundenanlage, Gespräch, Historie, Aufgabe und aktualisierte Kennzahlen zusammen demonstrierbar sein. Tests sollen auch direkte unberechtigte API-Aufrufe abdecken. Der lokale Entwicklungsstart steht in der [README](README.md), der tatsächliche Stand in der [Roadmap](ROADMAP.md).
@@ -101,3 +103,13 @@ Der Start soll ohne manuelle Python- oder npm-Installation auf dem Host funktion
 Die Kundenakte verbindet sechs geführte Schritte mit zwei bis fünf Produktspalten. Berechnung ausschließlich im Python-Modell 008.2a-1. Getrennte Konten für Vertrag und externen Aufwand, Pflicht zur Begründung abweichender Vergleichsgrundlagen, private Tarifvorlagen, versionierte Entwürfe und schreibgeschützte Abschlüsse. Kundenansicht nach expliziter Freigabe mit begrenzten Daten. [Details und Grenzen](berichte/008.2b/Artur.md)
 
 Dauern im Vorsorgevergleich werden in Jahren mit optionalen Restmonaten erfasst. Monatsgenaue Zahlungspläne und die gespeicherten Zeiteinheiten bleiben erhalten.
+
+## 008.2c · Kundenpräsentation und PDF
+
+[Übersicht, geführte Kundenansicht und A4-Bericht](berichte/008.2c/Artur.md) verwenden dieselben freigegebenen Modellwerte. Jahresverlauf, Beitrag, Kosten, Kundenertrag und Kaufkraft bleiben getrennt. Bis zu zwei zusätzliche Marktannahmen verändern keine gespeicherte Version. Die allgemeine Beratungsdokumentation bleibt Auftrag 008.3.
+
+## 008.2d · Interaktive Beratung
+
+Die Ergebnisübersicht trennt Einzahlungen, Anfangsvermögen, direkten Aufwand, Endkapital, Ertrag und Kaufkraft. Die Simulation verändert im Arbeitsspeicher Rendite, Inflation, Sparrate oder Laufzeit für ausgewählte Varianten. Bei Bestand bleiben Beitragsplan und Laufzeit erhalten. Die Annahmen des Vertrags und das Datum bleiben nachvollziehbar. Im Kundengespräch werden nur ausdrücklich freigegebene Ergebnisse gezeigt.
+
+Zum Nachweis des Zinseszinseffekts wird jeder Vertrag ab dem Stichtag mit seinem eigenen Verlauf ohne separat bezifferte interne Abzüge verglichen. Enthaltene Fondskosten bleiben in der Marktrendite. Externe Zahlungen und Restablösung werden gesondert behandelt. Der Rechenkern 008.2a-1, die Datenbank und die bisherige optionale Szenarienseite bleiben erhalten. [Details](berichte/008.2d/Artur.md)

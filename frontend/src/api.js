@@ -6,6 +6,7 @@ export async function api(path, method = 'GET', body = {}) {
         options.body = JSON.stringify(body)
     }
     const response = await fetch(path, options)
+    if (response.ok && response.headers.get('Content-Type')?.startsWith('application/pdf')) return response.blob()
     if (response.status === 204) return null
     const data = await response.json().catch(() => ({}))
     if (!response.ok) {

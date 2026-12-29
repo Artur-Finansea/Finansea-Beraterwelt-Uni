@@ -3,21 +3,29 @@ import hashlib
 import json
 from uuid import uuid4
 
-from flask import Blueprint, g, jsonify, request
-from itsdangerous import URLSafeSerializer, BadSignature
+from flask import Response, Blueprint, g, jsonify, request
+from itsdangerous import URLSafeSerializer, URLSafeTimedSerializer, BadSignature
 from sqlalchemy.exc import IntegrityError
 
 if __package__:
     from .auth import error
     from .retirement import VERSION, web
+    from .retirement.report import report
+    from .retirement.whatif import adjusted
+    from .retirement.pdf import render
 else:
     from auth import error
     from retirement import VERSION, web
+    from retirement.report import report
+    from retirement.whatif import adjusted
+    from retirement.pdf import render
 
 
 def register_scenarios(app, db, Customer, Revision, Template, required):
     api = Blueprint("scenarios", __name__, url_prefix="/api/customers/<int:cid>/scenarios")
     signer = URLSafeSerializer(app.secret_key, salt="retirement-preview")
+
+    live_signer = URLSafeTimedSerializer(app.secret_key, salt="retirement-simulation")
 
     def access(view):
         @required
@@ -86,8 +94,9 @@ def register_scenarios(app, db, Customer, Revision, Template, required):
             Template.owner_id == g.user.id).order_by(Template.id.desc()))
         return jsonify(items=[t.fields for t in items])
 
-    def calculate(cid):
-        data = g.data
+    def calculate(cid, data=None, context=None):
+        if data is None:
+            data = g.data
         products = data.get("products")
         if not isinstance(products, list) or not 2 <= len(products) <= 5:
             raise ValueError
@@ -101,9 +110,17 @@ def register_scenarios(app, db, Customer, Revision, Template, required):
             # Der Browser kann keine eigene Warnliste oder Ergebniswerte vorgeben.
             if not isinstance(data.get("token", ""), str):
                 raise ValueError
-            expected = fingerprint(cid, result)
-            if not data.get("token") or signer.loads(data["token"]) != expected:
-                return dict(result, token=signer.dumps(expected))
+            expected = fingerprint(cid, [context, result] if context else result)
+            check = live_signer if context else signer
+            try:
+                accepted = data.get("token") and check.loads(
+                    data["token"], **({"max_age": 900} if context else {})) == expected
+            except BadSignature:
+                if not context:
+                    raise
+                accepted = False
+            if not accepted:
+                return dict(result, token=check.dumps(expected))
             reason = data.get("reason")
             if not isinstance(reason, str) or "\x00" in reason:
                 raise ValueError
@@ -113,8 +130,7 @@ def register_scenarios(app, db, Customer, Revision, Template, required):
             result.update(status=comparison.status, reason=reason, confirmed_by=g.user.id)
         if comparison.status == "ok":
             result["results"] = [web.summary(r) for r in comparison.results]
-            if request.endpoint != "scenarios.present":
-                result["details"] = [web.details(r) for r in comparison.results]
+            result["details"] = [web.details(r) for r in comparison.results]
         return result
 
     @api.post("/preview")
@@ -123,23 +139,75 @@ def register_scenarios(app, db, Customer, Revision, Template, required):
         with web.arithmetic():
             return jsonify(calculate(cid))
 
+    @api.post("/report")
     @api.post("/present")
+    @api.post("/pdf")
     @access
-    def present(cid):
-        with web.arithmetic():
-            result = calculate(cid)
-        if result["status"] != "ok" or g.data.get("release") is not True:
+    def output(cid):
+        mode = request.path.rsplit("/", 1)[-1]
+        data = g.data
+        if mode != "report" and data.get("release") is not True:
             return error("Ergebnis zuerst prüfen und freigeben.")
-        keys = "name months duration rate interval timing dynamic lump market basis inflation mode extras".split()
-        return jsonify(products=[{k: p.get(k) for k in keys if p["mode"] != "Bestand" or k not in ("rate","dynamic")}
-                                 for p in result["products"]],
-                       example=any(p["source"] == "Fiktives Beispiel" for p in result["products"]),
-                       results=result["results"], notices=result["notices"], model=VERSION)
+        version = stamp = None
+        historical = data.get("historical") is True
+        with web.arithmetic():
+            if "id" in data or "revision" in data:
+                version = data.get("revision")
+                if not isinstance(data.get("id"), str) or type(version) is not int or not 1 <= version < 10**8:
+                    raise ValueError
+                stmt = query(cid).where(Revision.group_id == data["id"], Revision.author_id == g.user.id)
+                latest = db.session.scalar(stmt.limit(1))
+                if not latest:
+                    return error("Vergleich nicht gefunden.", 404)
+                if version != latest.version and not historical:
+                    return error("Neuere Version vorhanden. Bitte erneut öffnen.", 409)
+                row = db.session.scalar(stmt.where(Revision.version == version))
+                if not row:
+                    return error("Version nicht gefunden.", 404)
+                result = row.payload
+                stamp = row.created_at.date().isoformat()
+                if "products" in data and data["products"] != result["products"]:
+                    return error("Eingaben geändert. Bitte den aktuellen Stand prüfen.", 409)
+            else:
+                result = calculate(cid)
+            if result["model"] != VERSION:
+                return error("Dieser Modellstand kann nicht erneut ausgegeben werden.", 409)
+            if result["status"] != "ok":
+                return error("Ergebnis zuerst prüfen und Abweichungen bestätigen.")
+            temporary = "simulation" in data
+            if temporary:
+                changes = data["simulation"]
+                # Basis und Revision wurden wie für eine normale Ausgabe geprüft.
+                # Mit der Simulation ändert sich auch der Bestätigungskontext.
+                context = ["simulation", data.get("id"), version, result["products"], changes]
+                preview = calculate(cid, dict(products=adjusted(result["products"], changes),
+                                               token=data.get("simulationToken", ""),
+                                               reason=data.get("simulationReason")), context)
+                if preview["status"] != "ok":
+                    if mode != "report":
+                        return error("Simulation erneut prüfen und Unterschiede bestätigen.", 409)
+                    return jsonify(status=preview["status"], notices=preview["notices"],
+                                   token=preview.get("token"))
+                result = preview
+            try:
+                view = report(result, data.get("selection"), data.get("rates", []), version, stamp, historical)
+                if temporary:
+                    view["state"] = "Simulation · ungespeichert" + (
+                        f" · {'historische ' if historical else ''}Basis V{version}" if version else "")
+            except (ValueError, ArithmeticError):
+                return error("Auswahl oder Marktrendite prüfen. Das Szenario ist nicht berechenbar.")
+        if mode == "pdf":
+            return Response(render(view), mimetype="application/pdf", headers={
+                "Content-Disposition": 'attachment; filename="Finansea-Vorsorgevergleich.pdf"',
+                "Cache-Control": "private, no-store"})
+        return jsonify(view)
 
     @api.post("")
     @api.put("/<string:key>")
     @access
     def save(cid, key=None):
+        if "simulation" in g.data:
+            return error("Simulationen sind temporär.")
         version = 1
         if key:
             previous = db.session.scalar(query(cid).where(Revision.group_id == key).limit(1))
