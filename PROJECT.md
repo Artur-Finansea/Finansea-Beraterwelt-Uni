@@ -113,3 +113,7 @@ Dauern im Vorsorgevergleich werden in Jahren mit optionalen Restmonaten erfasst.
 Die Ergebnisübersicht trennt Einzahlungen, Anfangsvermögen, direkten Aufwand, Endkapital, Ertrag und Kaufkraft. Die Simulation verändert im Arbeitsspeicher Rendite, Inflation, Sparrate oder Laufzeit für ausgewählte Varianten. Bei Bestand bleiben Beitragsplan und Laufzeit erhalten. Die Annahmen des Vertrags und das Datum bleiben nachvollziehbar. Im Kundengespräch werden nur ausdrücklich freigegebene Ergebnisse gezeigt.
 
 Zum Nachweis des Zinseszinseffekts wird jeder Vertrag ab dem Stichtag mit seinem eigenen Verlauf ohne separat bezifferte interne Abzüge verglichen. Enthaltene Fondskosten bleiben in der Marktrendite. Externe Zahlungen und Restablösung werden gesondert behandelt. Der Rechenkern 008.2a-1, die Datenbank und die bisherige optionale Szenarienseite bleiben erhalten. [Details](berichte/008.2d/Artur.md)
+
+## 008.3 · Beratungsdokumentation
+
+Ein zuständiger Berater kann ein Gespräch derselben Akte in vier Schritten dokumentieren. Freigegebene Ziele, ausgewählte Vertragsmerkmale und ausdrücklich ausgewählte Ergebnisse eigener abgeschlossener Vergleiche ergänzen die manuelle Eingabe. Die Vorschau zeigt eine statische PDF. Nach Prüfung wird die Endfassung samt Datei gespeichert. Korrekturen erfolgen über verknüpfte neue Versionen. Beim Beraterwechsel bleiben fremde Entwürfe privat. Nur ausdrücklich freigegebene Endfassungen sind übertragbar. Kein Administratorzugriff, kein Versand und keine Signaturfunktion. [Entscheidungen und Grenzen](berichte/008.3/Artur.md)

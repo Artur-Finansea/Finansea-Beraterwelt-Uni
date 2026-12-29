@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir instance && chown finansea:finansea instance
 
 COPY app.py auth.py customers.py meetings.py history.py scenarios.py ./
+COPY documents.py document_form.py document_pdf.py ./
 COPY insurance.py insurance_math.py insurance_pdf.py ./
 COPY retirement/*.py ./retirement/
 USER finansea

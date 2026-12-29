@@ -11,6 +11,9 @@
 !local_demo.py
 
 !scenarios.py
+!documents.py
+!document_form.py
+!document_pdf.py
 !retirement/
 retirement/**
 !retirement/*.py

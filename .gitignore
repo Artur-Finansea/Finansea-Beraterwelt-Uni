@@ -48,3 +48,7 @@ Thumbs.db
 # Allgemeine lokale Dateien
 *.log
 *.tmp
+
+
+# Lokal erzeugte PDF-Dokumente enthalten Angaben aus der Akte
+/output/pdf/

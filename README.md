@@ -316,3 +316,25 @@ docker compose -p finansea-0082d-demo -f docker-compose.demo.yml start
 ```
 
 [Prüfanleitung](ABNAHME-008.2d.md) · [Entwicklungsbericht](berichte/008.2d/Artur.md)
+
+## 008.3 · Beratungsdokumentation
+
+Im Worktree `feature/beratungsdokumentation` unter PowerShell mit freiem lokalem Port 8101 starten. Die Demo nutzt ein eigenes Volume.
+
+```powershell
+$env:DEMO_PORT = '8101'
+docker compose -p finansea-0083-abnahme -f docker-compose.demo.yml up --build -d --wait
+docker compose -p finansea-0083-abnahme -f docker-compose.demo.yml exec -T backend flask --app app demo-customers
+```
+
+[Lokale Demo](http://127.0.0.1:8101/) → Artur → Kunden → Nora Seewald → Akte öffnen → Beratungsdokumentation → Version 1 → PDF herunterladen. Version 2 ist ein eigener Entwurf. Die vorbereitete Akte liegt nur im lokalen Abnahme-Volume. Auf einer frischen Installation eine fiktive Akte auswählen, unter Beratungshistorie eine Beratung anlegen und unter Beratungsdokumentation „Neue Dokumentation“ wählen. Alternativ kann das im [Bericht](berichte/008.3/Artur.md) beschriebene Browser-Skript die Beispielakte anlegen.
+
+Beim Schrittwechsel oder über „Entwurf speichern“ sichern. Vor dem Finalisieren im letzten Schritt die PDF-Vorschau öffnen und fehlende Angaben ergänzen. Ein erneuter Download liefert die ursprünglich erzeugte Datei. Unterschriften außerhalb der Anwendung platzieren. Die Beraterwelt nimmt keine unterschriebenen Dokumente entgegen.
+
+Nur dieses Projekt anhalten, ohne Daten zu löschen
+
+```powershell
+docker compose -p finansea-0083-abnahme -f docker-compose.demo.yml stop
+```
+
+Zum Fortsetzen im selben Ordner `start` anstelle von `stop` verwenden. Der reguläre Start über `docker compose up --build` bleibt unverändert.
